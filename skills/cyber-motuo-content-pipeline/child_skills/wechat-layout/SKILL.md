@@ -82,6 +82,8 @@ description: >
 
 ## 5. 图片与锚点映射
 
+分享封面与正文首图必须区分：分享封面用于公众号列表/分享卡片，默认 `embed_in_body: false`，不插入正文；正文首图必须是另一项独立素材，使用不同的 `asset_id` 和构图。不得将分享封面机械复制为正文首图。
+
 只按 manifest 映射：
 - 每个素材必须有唯一 `asset_id`；
 - 每个正文素材必须有 `placement.anchor_block_id`；

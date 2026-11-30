@@ -31,6 +31,7 @@ class ValidateWechatLayoutTests(unittest.TestCase):
                 "source": {"type": "placeholder", "note": "fixture"},
                 "dimensions": {"width": 10, "height": 10},
                 "placement": {"anchor_block_id": "p-01", "position": "after"},
+                "embed_in_body": True,
                 "is_placeholder": True,
                 "placeholder_note": "test fixture",
             }],
@@ -69,6 +70,22 @@ class ValidateWechatLayoutTests(unittest.TestCase):
         self.write_fixture('<p data-block-id="p-01">{{PARAGRAPH}}</p><section data-asset-id="IMG-01" data-anchor-block-id="p-01"></section>')
         errors, _ = validate(self.html_path, self.manifest_path)
         self.assertTrue(any("unresolved template tokens" in e for e in errors))
+
+    def test_share_cover_is_not_embedded_in_body(self):
+        self.manifest["assets"].append({
+            "asset_id": "COVER-01",
+            "kind": "cover",
+            "file": "assets/demo.svg",
+            "mime_type": "image/svg+xml",
+            "alt": "share cover",
+            "source": {"type": "placeholder", "note": "fixture"},
+            "embed_in_body": False,
+            "is_placeholder": True,
+            "placeholder_note": "share cover fixture",
+        })
+        self.write_fixture()
+        errors, _ = validate(self.html_path, self.manifest_path)
+        self.assertEqual(errors, [])
 
 
 if __name__ == "__main__":

@@ -66,7 +66,6 @@
           "kind",
           "alt",
           "source",
-          "placement",
           "is_placeholder"
         ],
         "properties": {
@@ -136,6 +135,10 @@
               }
             }
           },
+          "embed_in_body": {
+            "type": "boolean",
+            "default": true
+          },
           "placement": {
             "type": "object",
             "required": [
@@ -164,7 +167,42 @@
           "placeholder_note": {
             "type": "string"
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "embed_in_body": {
+                  "const": true
+                }
+              },
+              "required": [
+                "embed_in_body"
+              ]
+            },
+            "then": {
+              "required": [
+                "placement"
+              ]
+            }
+          },
+          {
+            "if": {
+              "not": {
+                "properties": {
+                  "embed_in_body": {
+                    "const": false
+                  }
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "placement"
+              ]
+            }
+          }
+        ]
       }
     }
   }

@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from collections import Counter
 from html.parser import HTMLParser
@@ -60,10 +59,10 @@ def validate(html_path: Path, manifest_path: Path) -> tuple[list[str], list[str]
     if duplicate_blocks:
         errors.append("Duplicate block_id(s): " + ", ".join(duplicate_blocks))
     known_blocks = set(block_ids)
-    html_blocks = set(MarkupAudit().block_ids)
-    parser = MarkupAudit()
-    parser.feed(html)
-    html_blocks = set(parser.block_ids)
+
+    audit = MarkupAudit()
+    audit.feed(html)
+    html_blocks = set(audit.block_ids)
     for block_id in known_blocks:
         if block_id not in html_blocks:
             errors.append(f"Manifest block_id not found in HTML: {block_id}")
@@ -74,7 +73,7 @@ def validate(html_path: Path, manifest_path: Path) -> tuple[list[str], list[str]
     if duplicate_assets:
         errors.append("Duplicate asset_id(s) in manifest: " + ", ".join(duplicate_assets))
 
-    html_refs = [ref[0] for ref in parser.asset_refs]
+    html_refs = [ref[0] for ref in audit.asset_refs]
     duplicate_refs = [k for k, v in Counter(html_refs).items() if v > 1]
     if duplicate_refs:
         errors.append("Duplicate data-asset-id reference(s) in HTML: " + ", ".join(duplicate_refs))
@@ -89,17 +88,23 @@ def validate(html_path: Path, manifest_path: Path) -> tuple[list[str], list[str]
         if not asset.get("asset_id"):
             errors.append("An asset has no asset_id.")
             continue
-        if html_refs.count(asset_id) != 1:
-            errors.append(f"{asset_id}: expected exactly one HTML reference, found {html_refs.count(asset_id)}.")
+
+        embedded = asset.get("embed_in_body", True)
+        reference_count = html_refs.count(asset_id)
+        if embedded and reference_count != 1:
+            errors.append(f"{asset_id}: expected exactly one HTML reference, found {reference_count}.")
+        if not embedded and reference_count:
+            errors.append(f"{asset_id}: embed_in_body=false but it is referenced inside article HTML.")
 
         placement = asset.get("placement", {})
         anchor = placement.get("anchor_block_id")
-        if not anchor or anchor not in known_blocks:
-            errors.append(f"{asset_id}: unresolved placement anchor_block_id: {anchor!r}.")
-        else:
-            matching = [attrs for ref, _, attrs in parser.asset_refs if ref == asset_id]
-            if matching and matching[0].get("data-anchor-block-id") != anchor:
-                errors.append(f"{asset_id}: HTML anchor does not match manifest anchor {anchor}.")
+        if embedded:
+            if not anchor or anchor not in known_blocks:
+                errors.append(f"{asset_id}: unresolved placement anchor_block_id: {anchor!r}.")
+            else:
+                matching = [attrs for ref, _, attrs in audit.asset_refs if ref == asset_id]
+                if matching and matching[0].get("data-anchor-block-id") != anchor:
+                    errors.append(f"{asset_id}: HTML anchor does not match manifest anchor {anchor}.")
 
         source = asset.get("source", {})
         source_type = source.get("type")
@@ -139,11 +144,11 @@ def validate(html_path: Path, manifest_path: Path) -> tuple[list[str], list[str]
             gif_like = file_value.lower().endswith(".gif") or url_value.lower().endswith(".gif") or "wx_fmt=gif" in url_value.lower() or mime == "image/gif"
             if not gif_like:
                 errors.append(f"{asset_id}: non-placeholder GIF must use a GIF file/resource and image/gif MIME.")
-            matching = [attrs for ref, _, attrs in parser.asset_refs if ref == asset_id]
+            matching = [attrs for ref, _, attrs in audit.asset_refs if ref == asset_id]
             if matching and matching[0].get("data-asset-kind") != "gif":
                 errors.append(f"{asset_id}: HTML node must declare data-asset-kind='gif'.")
 
-    for img in parser.imgs:
+    for img in audit.imgs:
         if not img.get("src"):
             errors.append("An <img> has an empty src.")
         if not img.get("alt"):
