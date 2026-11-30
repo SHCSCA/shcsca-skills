@@ -2,6 +2,7 @@
 """Validate WeChat HTML against an 08 asset manifest and article input."""
 from __future__ import annotations
 import argparse,json,re
+from writer_gate import validate_writer_gate
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
@@ -26,6 +27,10 @@ def validate(html_path,manifest_path,article_path=None):
     errors=[]; warnings=[]; html_text=html_path.read_text(encoding="utf-8")
     manifest=json.loads(manifest_path.read_text(encoding="utf-8"))
     article=json.loads(article_path.read_text(encoding="utf-8")) if article_path else None
+    if article:
+        gate_errors,gate_warnings,gate_metrics=validate_writer_gate(article,manifest)
+        errors.extend(gate_errors); warnings.extend(gate_warnings)
+        if article.get("production_status")=="demo_fixture": warnings.append("Demo fixture is not production-ready.")
     if re.search(r"\{\{[A-Za-z][A-Za-z0-9_-]*\}\}", html_text): errors.append("HTML contains unresolved template tokens.")
     parser=AuditParser(); parser.feed(html_text)
     blocks=manifest.get("blocks",[]); bids=[b.get("block_id","") for b in blocks]
