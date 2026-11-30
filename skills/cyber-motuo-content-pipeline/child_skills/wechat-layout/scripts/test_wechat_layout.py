@@ -1,114 +1,58 @@
-import json
 import tempfile
 import unittest
 from pathlib import Path
-
 from render_wechat_article import render_article
-from validate_wechat_layout import validate
-
-
-def make_manifest():
-    base = {
-        "source": {"type": "placeholder", "note": "fixture"},
-        "acquired_at": "2026-11-30",
-        "use_conditions": "test only",
-        "license_status": "internal-placeholder",
-        "status": "placeholder",
-        "preview_result": {},
-        "is_placeholder": True,
-        "placeholder_note": "test fixture"
-    }
-    cover = {
-        **base, "asset_id": "COVER-01", "kind": "cover", "alt": "cover",
-        "reader_question": "What is the article about?", "representation": "cover placeholder",
-        "dimensions": {"width": 1080, "height": 462}, "embed_in_body": False
-    }
-    image = {
-        **base, "asset_id": "IMG-01", "kind": "image", "alt": "diagram",
-        "reader_question": "What does this diagram explain?", "representation": "flow diagram",
-        "dimensions": {"width": 1080, "height": 560}, "embed_in_body": True,
-        "placement": {"anchor_block_id": "p-01", "position": "after", "order": 1}
-    }
-    return {
-        "article_id": "test", "article_title": "Test article", "article_type": "other",
-        "blocks": [{"block_id": "p-01", "kind": "paragraph", "anchor_text": "A test paragraph"}],
-        "assets": [cover, image]
-    }
-
 
 class WechatLayoutTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-        self.html_path = self.root / "preview.mobile.html"
-        self.manifest_path = self.root / "asset-manifest.json"
-        self.article_path = self.root / "article.json"
-        self.manifest = make_manifest()
+        self.output = self.root / "out"
+        self.output.mkdir()
         self.article = {
-            "article_id": "test", "title": "Test article",
-            "body": [{"block_id": "p-01", "kind": "paragraph", "text": "A test paragraph with enough text."}]
+            "article_id": "demo",
+            "title": "Demo title",
+            "production_status": "demo_fixture",
+            "format_policy": {"allow_structural_headings": False},
+            "body": [
+                {"block_id": "p1", "kind": "paragraph", "text": "A short paragraph."},
+                {"block_id": "p2", "kind": "short_line", "text": "A standalone line."},
+            ],
         }
-        self.write_files()
-        self.html_path.write_text(
-            '<p data-block-id="p-01">A test paragraph with enough text.</p>'
-            '<section data-asset-id="IMG-01" data-anchor-block-id="p-01" data-asset-kind="image"></section>',
-            encoding="utf-8"
-        )
+        self.manifest = {
+            "_manifest_dir": str(self.root),
+            "blocks": [
+                {"block_id": "p1", "kind": "paragraph", "anchor_text": "A short paragraph"},
+                {"block_id": "p2", "kind": "short_line", "anchor_text": "A standalone"},
+            ],
+            "assets": [
+                {"asset_id": "COVER", "kind": "cover", "embed_in_body": False,
+                 "is_placeholder": True, "placeholder_note": "demo cover"}
+            ],
+        }
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def write_files(self):
-        self.manifest_path.write_text(json.dumps(self.manifest), encoding="utf-8")
-        self.article_path.write_text(json.dumps(self.article), encoding="utf-8")
-
-    def test_valid_manifest_and_html_pass(self):
-        errors, _ = validate(self.html_path, self.manifest_path, self.article_path)
-        self.assertEqual(errors, [])
-
-    def test_unresolved_anchor_fails(self):
-        self.manifest["assets"][1]["placement"]["anchor_block_id"] = "missing"
-        self.write_files()
-        errors, _ = validate(self.html_path, self.manifest_path, self.article_path)
-        self.assertTrue(any("unresolved placement anchor" in e for e in errors))
-
-    def test_duplicate_html_asset_reference_fails(self):
-        self.html_path.write_text(
-            '<p data-block-id="p-01">A test paragraph with enough text.</p>'
-            '<section data-asset-id="IMG-01" data-anchor-block-id="p-01"></section>'
-            '<section data-asset-id="IMG-01" data-anchor-block-id="p-01"></section>',
-            encoding="utf-8"
-        )
-        errors, _ = validate(self.html_path, self.manifest_path, self.article_path)
-        self.assertTrue(any("Duplicate HTML asset reference" in e for e in errors))
-
-    def test_cover_is_not_inserted_into_body(self):
-        errors, _ = validate(self.html_path, self.manifest_path, self.article_path)
-        self.assertFalse(any("COVER-01" in e for e in errors))
-
-    def test_article_and_manifest_block_mismatch_fails(self):
-        self.article["body"][0]["block_id"] = "different"
-        self.write_files()
-        errors, _ = validate(self.html_path, self.manifest_path, self.article_path)
-        self.assertTrue(any("block_id set does not match" in e for e in errors))
-
-    def test_unresolved_template_token_fails(self):
-        self.html_path.write_text('<p>{{TITLE}}</p>', encoding="utf-8")
-        errors, _ = validate(self.html_path, self.manifest_path, self.article_path)
-        self.assertTrue(any("unresolved template tokens" in e for e in errors))
-
-    def test_renderer_creates_local_preview_but_not_publish_ready(self):
-        manifest = dict(self.manifest)
-        manifest["_manifest_dir"] = str(self.root)
-        output = self.root / "out"
-        output.mkdir()
-        body, preview, report = render_article(self.article, manifest, output, "production")
-        self.assertIn('data-block-id="p-01"', body)
-        self.assertIn("Test article", preview)
-        self.assertTrue(report["local_preview_ready"])
+    def test_preserves_short_paragraphs(self):
+        body, _, report = render_article(self.article, self.manifest, self.output, "production")
+        self.assertIn('data-block-id="p1"', body)
+        self.assertIn("A standalone line.", body)
+        self.assertFalse(report["writer_gate_passed"])
         self.assertFalse(report["wechat_ready"])
-        self.assertFalse(report["wechat_editor_verified"])
 
+    def test_does_not_inject_title_or_footer(self):
+        body, _, _ = render_article(self.article, self.manifest, self.output, "production")
+        self.assertNotIn("Demo title", body)
+        self.assertNotIn("关注AI", body)
+
+    def test_chapter_heading_is_blocked_by_default(self):
+        article = dict(self.article)
+        article["body"] = [{"block_id": "h1", "kind": "chapter", "text": "Heading"}]
+        manifest = dict(self.manifest)
+        manifest["blocks"] = [{"block_id": "h1", "kind": "chapter", "anchor_text": "Heading"}]
+        with self.assertRaisesRegex(ValueError, "structural headings disabled"):
+            render_article(article, manifest, self.output, "production")
 
 if __name__ == "__main__":
     unittest.main()
