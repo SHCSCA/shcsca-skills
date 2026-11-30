@@ -82,6 +82,16 @@ class ValidateWechatLayoutTests(unittest.TestCase):
         errors, _ = validate(self.html_path, self.manifest_path)
         self.assertTrue(any("unresolved template tokens" in e for e in errors))
 
+    def test_nested_css_closing_braces_are_not_template_tokens(self):
+        self.write_fixture(
+            '<style>@media(max-width:480px){.preview-shell{width:100%}}</style>'
+            '<p data-block-id="p-01">Text</p>'
+            '<section data-asset-id="IMG-01" data-anchor-block-id="p-01">'
+            '<img src="assets/demo.svg" alt="demo image"/></section>'
+        )
+        errors, _ = validate(self.html_path, self.manifest_path)
+        self.assertFalse(any("unresolved template tokens" in e for e in errors))
+
     def test_share_cover_is_not_embedded_in_body(self):
         self.manifest["assets"].append({
             "asset_id": "COVER-01",
