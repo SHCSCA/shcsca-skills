@@ -212,7 +212,7 @@
         "order": 1
       },
       "story_beat": "demo",
-      "evidence_role": "explanation",
+      "evidence_role": "illustration",
       "is_illustration": true
     }
   ],
@@ -235,6 +235,6 @@
   "visual_plan": {
     "body_visual_count": 4,
     "gif_count": 1,
-    "adjustment_reason": "仅用于09渲染器演示，不代表正式长文视觉数量。"
+    "adjustment_reason": "demo fixture only"
   }
 }
