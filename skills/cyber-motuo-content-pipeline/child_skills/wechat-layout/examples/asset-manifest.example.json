@@ -4,160 +4,211 @@
   "article_type": "ai-business",
   "blocks": [
     {
-      "block_id": "top",
-      "kind": "top",
-      "anchor_text": "文章标题与分享封面位置"
-    },
-    {
       "block_id": "lead-01",
       "kind": "lead",
-      "anchor_text": "假设一个团队每天都会收到会议纪要"
+      "anchor_text": "假设一个团队每天都会收到会议纪要、项目资料和"
     },
     {
       "block_id": "lead-02",
       "kind": "lead",
-      "anchor_text": "这个示例用一个虚构的Agent工作流"
+      "anchor_text": "这个示例用一个虚构的Agent工作流，展示如"
+    },
+    {
+      "block_id": "chapter-01",
+      "kind": "chapter",
+      "anchor_text": "01. 先把零散资料整理成结构"
     },
     {
       "block_id": "p-01",
       "kind": "paragraph",
-      "anchor_text": "第一步不是让Agent直接替团队做决定"
+      "anchor_text": "第一步不是让Agent直接替团队做决定，而是"
     },
     {
       "block_id": "p-02",
       "kind": "paragraph",
-      "anchor_text": "动态演示的作用是展示过程"
+      "anchor_text": "动态演示的作用是展示过程，而不是重复解释结果"
+    },
+    {
+      "block_id": "chapter-02",
+      "kind": "chapter",
+      "anchor_text": "02. 把结果变成可复核的信息"
     },
     {
       "block_id": "p-03",
       "kind": "paragraph",
-      "anchor_text": "Agent整理出的行动项需要保留负责人"
+      "anchor_text": "Agent整理出的行动项需要保留负责人、截止"
     },
     {
       "block_id": "p-04",
       "kind": "paragraph",
-      "anchor_text": "真正可用的工作流，应该把AI生成结果"
+      "anchor_text": "真正可用的工作流，应该把AI生成结果与人工确"
     }
   ],
   "assets": [
     {
       "asset_id": "COVER-01",
       "kind": "cover",
-      "file": "assets/placeholder-cover.svg",
       "mime_type": "image/svg+xml",
-      "alt": "示意图：AI工作台分享封面",
-      "caption": "",
+      "alt": "示意图：COVER-01",
+      "caption": "示例占位：COVER-01",
+      "reader_question": "读者通过COVER-01应理解什么？",
+      "representation": "明确标注的排版示意占位",
       "source": {
         "type": "placeholder",
-        "note": "仅用于本地排版预览，不是实际文章封面。",
-        "license_status": "internal-placeholder"
+        "note": "本地预览占位，不是实际素材。"
       },
+      "acquired_at": "2026-11-30",
+      "use_conditions": "仅用于本地排版测试，不得发布。",
+      "license_status": "internal-placeholder",
       "dimensions": {
         "width": 1080,
-        "height": 462
+        "height": 560
       },
-      "embed_in_body": false,
+      "status": "placeholder",
+      "preview_result": {
+        "local_preview": true,
+        "wechat_mobile_preview": false,
+        "gif_mobile_playback_confirmed": false
+      },
       "is_placeholder": true,
-      "placeholder_note": "独立分享封面；用于草稿封面字段，不插入正文。"
+      "placeholder_note": "独立分享封面占位；不插入正文。",
+      "embed_in_body": false
     },
     {
       "asset_id": "IMG-HERO-01",
       "kind": "image",
-      "file": "assets/placeholder-hero.svg",
       "mime_type": "image/svg+xml",
-      "alt": "示意图：独立的正文首图，与分享封面不同",
-      "caption": "正文首图示意：用于承接主题，不重复分享封面。",
+      "alt": "示意图：IMG-HERO-01",
+      "caption": "示例占位：IMG-HERO-01",
+      "reader_question": "读者通过IMG-HERO-01应理解什么？",
+      "representation": "明确标注的排版示意占位",
       "source": {
         "type": "placeholder",
-        "note": "本地生成的排版占位图。",
-        "license_status": "internal-placeholder"
+        "note": "本地预览占位，不是实际素材。"
       },
+      "acquired_at": "2026-11-30",
+      "use_conditions": "仅用于本地排版测试，不得发布。",
+      "license_status": "internal-placeholder",
       "dimensions": {
         "width": 1080,
         "height": 560
       },
+      "status": "placeholder",
+      "preview_result": {
+        "local_preview": true,
+        "wechat_mobile_preview": false,
+        "gif_mobile_playback_confirmed": false
+      },
+      "is_placeholder": true,
+      "placeholder_note": "独立正文首图占位，不重复分享封面。",
+      "embed_in_body": true,
       "placement": {
         "anchor_block_id": "lead-01",
         "position": "after",
         "order": 1
-      },
-      "embed_in_body": true,
-      "is_placeholder": true,
-      "placeholder_note": "需由08提供独立于分享封面的正文首图。"
+      }
     },
     {
       "asset_id": "IMG-01",
       "kind": "image",
-      "file": "assets/placeholder-flow.svg",
       "mime_type": "image/svg+xml",
-      "alt": "示意图：资料进入、分类、摘要和行动项提取流程",
-      "caption": "示意图：资料整理流程，非真实产品界面。",
+      "alt": "示意图：IMG-01",
+      "caption": "示例占位：IMG-01",
+      "reader_question": "读者通过IMG-01应理解什么？",
+      "representation": "明确标注的排版示意占位",
       "source": {
         "type": "placeholder",
-        "note": "本地生成的流程示意图。",
-        "license_status": "internal-placeholder"
+        "note": "本地预览占位，不是实际素材。"
       },
+      "acquired_at": "2026-11-30",
+      "use_conditions": "仅用于本地排版测试，不得发布。",
+      "license_status": "internal-placeholder",
       "dimensions": {
         "width": 1080,
         "height": 560
       },
+      "status": "placeholder",
+      "preview_result": {
+        "local_preview": true,
+        "wechat_mobile_preview": false,
+        "gif_mobile_playback_confirmed": false
+      },
+      "is_placeholder": true,
+      "placeholder_note": "示例占位素材",
+      "embed_in_body": true,
       "placement": {
         "anchor_block_id": "p-01",
         "position": "after",
         "order": 1
-      },
-      "embed_in_body": true,
-      "is_placeholder": true,
-      "placeholder_note": "需由08替换为与真实文章内容对应的素材。"
+      }
     },
     {
       "asset_id": "GIF-01",
       "kind": "gif",
       "mime_type": "image/gif",
-      "alt": "示意动图：资料导入、分类和行动项生成",
-      "caption": "动态演示位置示意，当前没有真实GIF文件。",
+      "alt": "示意图：GIF-01",
+      "caption": "示例占位：GIF-01",
+      "reader_question": "读者通过GIF-01应理解什么？",
+      "representation": "明确标注的排版示意占位",
       "source": {
         "type": "placeholder",
-        "note": "无真实GIF；本示例使用明确标记的占位块。",
-        "license_status": "internal-placeholder"
+        "note": "本地预览占位，不是实际素材。"
       },
-      "dimensions": {
-        "width": 480,
-        "height": 270
-      },
-      "placement": {
-        "anchor_block_id": "p-01",
-        "position": "after",
-        "order": 2
-      },
-      "embed_in_body": true,
-      "is_placeholder": true,
-      "placeholder_note": "必须由08提供真实GIF文件后才可进入正式草稿。"
-    },
-    {
-      "asset_id": "CHART-01",
-      "kind": "chart",
-      "file": "assets/placeholder-chart.svg",
-      "mime_type": "image/svg+xml",
-      "alt": "示意图：行动项字段与来源对应关系",
-      "caption": "示意信息图：负责人、截止时间、来源与状态。",
-      "source": {
-        "type": "placeholder",
-        "note": "本地生成的字段示意图，不含真实业务数据。",
-        "license_status": "internal-placeholder"
-      },
+      "acquired_at": "2026-11-30",
+      "use_conditions": "仅用于本地排版测试，不得发布。",
+      "license_status": "internal-placeholder",
       "dimensions": {
         "width": 1080,
         "height": 560
       },
+      "status": "placeholder",
+      "preview_result": {
+        "local_preview": true,
+        "wechat_mobile_preview": false,
+        "gif_mobile_playback_confirmed": false
+      },
+      "is_placeholder": true,
+      "placeholder_note": "真实GIF待08提供；本示例不能视为已播放。",
+      "embed_in_body": true,
+      "placement": {
+        "anchor_block_id": "p-01",
+        "position": "after",
+        "order": 2
+      }
+    },
+    {
+      "asset_id": "CHART-01",
+      "kind": "chart",
+      "mime_type": "image/svg+xml",
+      "alt": "示意图：CHART-01",
+      "caption": "示例占位：CHART-01",
+      "reader_question": "读者通过CHART-01应理解什么？",
+      "representation": "明确标注的排版示意占位",
+      "source": {
+        "type": "placeholder",
+        "note": "本地预览占位，不是实际素材。"
+      },
+      "acquired_at": "2026-11-30",
+      "use_conditions": "仅用于本地排版测试，不得发布。",
+      "license_status": "internal-placeholder",
+      "dimensions": {
+        "width": 1080,
+        "height": 560
+      },
+      "status": "placeholder",
+      "preview_result": {
+        "local_preview": true,
+        "wechat_mobile_preview": false,
+        "gif_mobile_playback_confirmed": false
+      },
+      "is_placeholder": true,
+      "placeholder_note": "示例占位素材",
+      "embed_in_body": true,
       "placement": {
         "anchor_block_id": "p-03",
         "position": "after",
         "order": 1
-      },
-      "embed_in_body": true,
-      "is_placeholder": true,
-      "placeholder_note": "需由08使用核验数据制作正式信息图。"
+      }
     }
   ]
 }

@@ -1,16 +1,15 @@
-# 09 本地预览示例
+# 09｜微信公众号图文排版
 
-- `demo-article.html`：移动端视口预览样例，所有内容均为虚构示例。
-- `asset-manifest.example.json`：对应的08素材清单示例。
-- `assets/`：仅供预览的SVG占位素材。
-- `../scripts/validate_wechat_layout.py`：结构与素材映射检查脚本。
+本模块读取定稿文章与08的asset-manifest.json，按block_id/anchor_block_id组装公众号正文，生成本地手机预览和检查报告。不会自动创建公众号草稿或发布。
 
-在仓库根目录执行：
+在仓库根目录运行：
 
-```bash
-python skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts/validate_wechat_layout.py \
-  --html skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/examples/demo-article.html \
-  --manifest skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/examples/asset-manifest.example.json
-```
+    python skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts/render_wechat_article.py --article skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/examples/article-input.example.json --manifest skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/examples/asset-manifest.example.json --out-dir output/wechat-demo
 
-此示例用于检查组件和映射逻辑，不代表真实微信编辑器或手机端兼容性已通过。示例素材全部是占位图，正式文章必须替换为08交付的真实素材。
+    python skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts/validate_wechat_layout.py --html output/wechat-demo/preview.mobile.html --manifest output/wechat-demo/asset-manifest.json --article skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/examples/article-input.example.json
+
+    python -m unittest discover -s skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts -p "test_*.py" -v
+
+输出：article.wechat.html、preview.mobile.html、layout-report.json、asset-manifest.json和本地素材副本。
+
+示例内容与素材均为虚构占位，不是已核验文章。占位素材、只有本地路径或未确认GIF手机播放时，不能标记wechat_ready。真实微信编辑器/手机验收必须单独完成。

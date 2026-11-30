@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Cyber Motuo WeChat Layout Asset Manifest",
+  "title": "Cyber Motuo 08 Asset Manifest",
   "type": "object",
   "required": [
     "article_id",
@@ -11,21 +11,19 @@
   ],
   "properties": {
     "article_id": {
-      "type": "string",
-      "minLength": 1
+      "type": "string"
     },
     "article_title": {
-      "type": "string",
-      "minLength": 1
+      "type": "string"
     },
     "article_type": {
       "enum": [
         "ai-frontier",
         "ai-commerce",
         "ai-business",
-        "tutorial",
-        "research",
         "news",
+        "research",
+        "tutorial",
         "other"
       ]
     },
@@ -44,11 +42,12 @@
           },
           "kind": {
             "enum": [
+              "lead",
               "paragraph",
               "chapter",
-              "lead",
-              "conclusion",
-              "top"
+              "highlight",
+              "quote",
+              "conclusion"
             ]
           },
           "anchor_text": {
@@ -65,7 +64,14 @@
           "asset_id",
           "kind",
           "alt",
+          "reader_question",
+          "representation",
           "source",
+          "acquired_at",
+          "use_conditions",
+          "license_status",
+          "status",
+          "preview_result",
           "is_placeholder"
         ],
         "properties": {
@@ -95,6 +101,12 @@
           "caption": {
             "type": "string"
           },
+          "reader_question": {
+            "type": "string"
+          },
+          "representation": {
+            "type": "string"
+          },
           "source": {
             "type": "object",
             "required": [
@@ -102,25 +114,24 @@
             ],
             "properties": {
               "type": {
-                "enum": [
-                  "official",
-                  "licensed",
-                  "user_supplied",
-                  "screenshot",
-                  "generated",
-                  "placeholder"
-                ]
+                "type": "string"
               },
               "url": {
                 "type": "string"
               },
               "note": {
                 "type": "string"
-              },
-              "license_status": {
-                "type": "string"
               }
             }
+          },
+          "acquired_at": {
+            "type": "string"
+          },
+          "use_conditions": {
+            "type": "string"
+          },
+          "license_status": {
+            "type": "string"
           },
           "dimensions": {
             "type": "object",
@@ -135,10 +146,6 @@
               }
             }
           },
-          "embed_in_body": {
-            "type": "boolean",
-            "default": true
-          },
           "placement": {
             "type": "object",
             "required": [
@@ -152,8 +159,7 @@
               "position": {
                 "enum": [
                   "before",
-                  "after",
-                  "replace"
+                  "after"
                 ]
               },
               "order": {
@@ -161,48 +167,37 @@
               }
             }
           },
+          "embed_in_body": {
+            "type": "boolean"
+          },
+          "static_fallback": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "preview_result": {
+            "type": "object"
+          },
           "is_placeholder": {
             "type": "boolean"
           },
           "placeholder_note": {
             "type": "string"
-          }
-        },
-        "allOf": [
-          {
-            "if": {
-              "properties": {
-                "embed_in_body": {
-                  "const": true
-                }
-              },
-              "required": [
-                "embed_in_body"
-              ]
-            },
-            "then": {
-              "required": [
-                "placement"
-              ]
-            }
           },
-          {
-            "if": {
-              "not": {
-                "properties": {
-                  "embed_in_body": {
-                    "const": false
-                  }
-                }
-              }
-            },
-            "then": {
-              "required": [
-                "placement"
-              ]
-            }
+          "reuse_of_asset_id": {
+            "type": "string"
+          },
+          "reuse_mode": {
+            "enum": [
+              "exact_reuse",
+              "derivative"
+            ]
           }
-        ]
+        }
       }
     }
   }
