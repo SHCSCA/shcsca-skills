@@ -6,42 +6,32 @@
     {
       "block_id": "lead-01",
       "kind": "lead",
-      "anchor_text": "假设一个团队每天都会收到会议纪要、项目资料和"
+      "anchor_text": "假设一个团队每天都会收到会议纪要、项目资料和待办"
     },
     {
       "block_id": "lead-02",
       "kind": "lead",
-      "anchor_text": "这个示例用一个虚构的Agent工作流，展示如"
-    },
-    {
-      "block_id": "chapter-01",
-      "kind": "chapter",
-      "anchor_text": "01. 先把零散资料整理成结构"
+      "anchor_text": "这个示例用一个虚构的Agent工作流，展示如何把"
     },
     {
       "block_id": "p-01",
       "kind": "paragraph",
-      "anchor_text": "第一步不是让Agent直接替团队做决定，而是"
+      "anchor_text": "第一步不是让Agent直接替团队做决定，而是先把"
     },
     {
       "block_id": "p-02",
-      "kind": "paragraph",
-      "anchor_text": "动态演示的作用是展示过程，而不是重复解释结果"
-    },
-    {
-      "block_id": "chapter-02",
-      "kind": "chapter",
-      "anchor_text": "02. 把结果变成可复核的信息"
+      "kind": "short_line",
+      "anchor_text": "动态演示的作用是展示过程，而不是重复解释结果。真"
     },
     {
       "block_id": "p-03",
       "kind": "paragraph",
-      "anchor_text": "Agent整理出的行动项需要保留负责人、截止"
+      "anchor_text": "Agent整理出的行动项需要保留负责人、截止时间"
     },
     {
       "block_id": "p-04",
       "kind": "paragraph",
-      "anchor_text": "真正可用的工作流，应该把AI生成结果与人工确"
+      "anchor_text": "真正可用的工作流，应该把AI生成结果与人工确认分"
     }
   ],
   "assets": [
@@ -72,7 +62,10 @@
       },
       "is_placeholder": true,
       "placeholder_note": "独立分享封面占位；不插入正文。",
-      "embed_in_body": false
+      "embed_in_body": false,
+      "story_beat": "cover",
+      "evidence_role": "illustration",
+      "is_illustration": true
     },
     {
       "asset_id": "IMG-HERO-01",
@@ -106,7 +99,10 @@
         "anchor_block_id": "lead-01",
         "position": "after",
         "order": 1
-      }
+      },
+      "story_beat": "demo",
+      "evidence_role": "illustration",
+      "is_illustration": true
     },
     {
       "asset_id": "IMG-01",
@@ -140,7 +136,10 @@
         "anchor_block_id": "p-01",
         "position": "after",
         "order": 1
-      }
+      },
+      "story_beat": "demo",
+      "evidence_role": "illustration",
+      "is_illustration": true
     },
     {
       "asset_id": "GIF-01",
@@ -174,7 +173,10 @@
         "anchor_block_id": "p-01",
         "position": "after",
         "order": 2
-      }
+      },
+      "story_beat": "demo",
+      "evidence_role": "demonstration",
+      "is_illustration": true
     },
     {
       "asset_id": "CHART-01",
@@ -208,7 +210,31 @@
         "anchor_block_id": "p-03",
         "position": "after",
         "order": 1
-      }
+      },
+      "story_beat": "demo",
+      "evidence_role": "explanation",
+      "is_illustration": true
     }
-  ]
+  ],
+  "article_archetype": "demo_fixture",
+  "writer_skill": {
+    "name": "khazix-writer",
+    "loaded": false,
+    "source_files": []
+  },
+  "writer_qa": {
+    "L1": "not_run",
+    "L2": "not_run",
+    "L3": "not_run",
+    "L4": "not_run"
+  },
+  "word_count_cn": 0,
+  "format_policy": {
+    "allow_structural_headings": false
+  },
+  "visual_plan": {
+    "body_visual_count": 4,
+    "gif_count": 1,
+    "adjustment_reason": "仅用于09渲染器演示，不代表正式长文视觉数量。"
+  }
 }

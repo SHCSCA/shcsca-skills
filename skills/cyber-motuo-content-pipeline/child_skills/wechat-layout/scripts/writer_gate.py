@@ -11,7 +11,7 @@ ARCHETYPES = {"investigation_experiment", "product_experience", "phenomenon_anal
 
 def measured_word_count(article):
     text = "".join(str(b.get("text", "")) for b in article.get("body", []))
-    return len(re.sub(r"\\s+", "", text))
+    return len(re.sub(r"\s+", "", text))
 
 def validate_writer_gate(article, manifest=None):
     errors, warnings = [], []

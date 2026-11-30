@@ -4,11 +4,6 @@
   "column": "AI商业观察",
   "author": "赛博墨拓（示例）",
   "date": "示例日期",
-  "brand_label": "赛博墨拓观察 · 示例",
-  "brand_name": "赛博墨拓 · 示例",
-  "follow_prompt": "关注AI技术如何变成真实的工作与商业价值。",
-  "editor": "赛博墨拓（示例）",
-  "ending": "关键不是自动生成，而是结果可追溯、可复核。",
   "body": [
     {
       "block_id": "lead-01",
@@ -21,24 +16,14 @@
       "text": "这个示例用一个虚构的Agent工作流，展示如何把资料归类、提取行动项，再交给负责人确认。以下场景和数据均为示意，不代表真实测试结果。"
     },
     {
-      "block_id": "chapter-01",
-      "kind": "chapter",
-      "text": "01. 先把零散资料整理成结构"
-    },
-    {
       "block_id": "p-01",
       "kind": "paragraph",
       "text": "第一步不是让Agent直接替团队做决定，而是先把会议记录、项目文档和任务清单统一整理成可检查的结构。"
     },
     {
       "block_id": "p-02",
-      "kind": "paragraph",
+      "kind": "short_line",
       "text": "动态演示的作用是展示过程，而不是重复解释结果。真实生产中，GIF必须由08提供原始文件，并确认上传后仍保留动画。"
-    },
-    {
-      "block_id": "chapter-02",
-      "kind": "chapter",
-      "text": "02. 把结果变成可复核的信息"
     },
     {
       "block_id": "p-03",
@@ -50,5 +35,22 @@
       "kind": "paragraph",
       "text": "真正可用的工作流，应该把AI生成结果与人工确认分开。AI负责整理和提示，人负责确认事实、优先级和最终动作。"
     }
-  ]
+  ],
+  "production_status": "demo_fixture",
+  "article_archetype": "demo_fixture",
+  "writer_skill": {
+    "name": "khazix-writer",
+    "loaded": false,
+    "source_files": []
+  },
+  "writer_qa": {
+    "L1": "not_run",
+    "L2": "not_run",
+    "L3": "not_run",
+    "L4": "not_run"
+  },
+  "word_count_cn": 0,
+  "format_policy": {
+    "allow_structural_headings": false
+  }
 }
