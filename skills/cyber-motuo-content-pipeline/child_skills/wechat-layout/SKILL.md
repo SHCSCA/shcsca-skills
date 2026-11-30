@@ -1,73 +1,53 @@
 ---
 name: cyber-motuo-wechat-layout
 description: >
-  赛博墨拓09微信公众号图文排版。读取08素材登记表和正文锚点，生成微信HTML、移动端预览和排版质检报告；在保存草稿前触发。
+  赛博墨拓09微信公众号图文排版。读取08素材登记表和Khazix Writer正文结构，
+  保留连续叙事与段落节奏，生成微信HTML、移动端预览和排版质检报告。
 ---
 
-# 09｜微信公众号图文排版
+# 09｜微信公众号图文排版 V2.0
 
-## 1. 目标与职责边界
-把已通过内容质检的文章和08交付的封面、正文图片、GIF、数据图及asset-manifest.json组装成完整微信公众号图文稿。
-
-09负责：读取文章结构与08素材登记表；校验block_id/anchor_block_id；按asset_id渲染图片/GIF；应用统一排版；生成公众号HTML、移动端预览、素材清单副本和检查报告。
+09把已通过G5的长文和08交付的封面、正文图片、GIF、数据图及asset-manifest.json组装成完整微信公众号图文稿。它负责读取Writer加载证明和L1–L4报告、校验block_id/anchor_block_id、按08 manifest放置图片/GIF、保留文章段落节奏、应用手机排版并生成HTML/预览/报告。
 
 09不负责重新选题、研究、改写事实、重新设计08素材、擅自删图或创建公众号草稿。正文默认锁定。
 
-## 2. 输入契约
-必需输入：
-1. article-input.json：标题、栏目、作者、日期和带稳定block_id的正文块；
-2. asset-manifest.json：08交付的逐图登记表；
-3. manifest引用的素材文件或URL；
-4. 内容质检、亚马逊隐私检查和08手机预览结果。
+## 与Khazix Writer兼容
 
-正文块字段：block_id、kind（lead/paragraph/chapter/highlight/quote/conclusion）、text；chapter可选subtitle。manifest的blocks必须与article-input正文block_id一一对应；anchor_text必须能在对应正文块中找到。
+Khazix Writer标准长文通常4000–8000字，段落短、长短句交替、自然转场，绝大多数文章不使用小标题。
 
-素材至少包含asset_id、kind、source、reader_question、representation、use_conditions、license_status、acquired_at、status、is_placeholder、alt。正文素材必须有placement.anchor_block_id和position。
+- 默认不新增章节标题、分节卡片、目录、品牌横条或报告式分割组件。
+- 不把正文自动切成固定长度段落，不合并原作者独立成段的短句。
+- 不重复插入文章标题；微信标题字段与正文分离。
+- 正文自身的编号条目保留为普通正文块，不转成独立大标题。
+- chapter block默认禁止。只有用户明确批准结构性标题例外，且format_policy写明allow_structural_headings=true和heading_exception_reason时才允许。
+- 不因图片排版而改写、删减、调序正文段落。
 
-封面默认embed_in_body=false，单独交给草稿模块作为封面资源。文内首图按08登记表放置；如与封面同场景/复用，必须有reuse_of_asset_id和reuse_mode，不得未经登记机械重复。
+## 输入契约
 
-缺少manifest、素材来源、锚点或关键素材时，停止正式排版并输出缺失清单。
+正式稿必须提供Khazix Writer三文件加载证明、L1–L4全部pass、五种文章原型之一、正文实际字数。4000–8000字为标准；短稿例外必须有用户批准和理由。manifest必须同步writer_skill、writer_qa、word_count_cn、article_archetype、format_policy和visual_plan。
 
-## 3. 两套视觉参数
-### A. 赛博墨拓正式生产预设（默认）
-依据08手册的手机阅读建议：正文16px、行高1.75；章节标题约20px；图注13px；图片保持原比例；图与图注4–8px，图组上下16–24px；白色背景、深色正文、单一强调色#FF6827；短段落，避免整段加粗。
+正文block kind：lead、paragraph、short_line、numbered_item、quote、highlight、conclusion；chapter默认禁止。
 
-### B. 新智元参考样式复刻预设
-仅在明确要求复刻参考样本时使用：正文15px、行高1.75、字间距1px、左右8px、两端对齐；章节标题19px、加粗、居中；强调色#FF6827；辅助文字#888888；作者信息12px。
+## 视觉数量与素材契约
 
-A是赛博墨拓默认生产参数；B是参考样本复刻参数。不能把两套参数混写成一个“精确样本值”。微信编辑器/真机测试后若调整，记录实际值和原因。
+标准长文目标15–22个正文视觉位置，GIF目标2–4个，至少1个真实可播放GIF。封面和文内首图分开登记，封面默认embed_in_body=false。08的visual_plan必须声明body_visual_count、gif_count；偏离目标区间时必须写adjustment_reason。
 
-## 4. 编辑设计与阅读节奏
-推荐顺序：微信标题字段（不重复写入正文，除非用户要求）→文内首图→品牌报道标签→导语→章节标题与短段落→图片/GIF/数据图→必要图注和来源→观点收束→作者信息与品牌引导。
-- 图片呈现事件、证据、过程和对比；GIF展示一个动态变化；文字解释图片意义。
-- 不机械地每隔固定段落插图。
-- 连续两张图前说明比较对象、图后解释差异；三张以上表达同一件事时检查能否合并。
-- 手机连续约两屏纯文字时，检查是否缺少读者需要的证据、动作或对比。
-- 不做后台管理系统式卡片布局；不滥用彩色边框、引用框和装饰线。
-- 不因排版方便改变图片顺序或删除08标记的必要图位。
+每个正文素材必须包含asset_id、kind、source、reader_question、representation、use_conditions、license_status、acquired_at、status、is_placeholder、alt、story_beat、evidence_role和placement.anchor_block_id。
 
-## 5. 组件与模板
-组件源文件位于templates/，覆盖品牌报道标签、导语、章节标题、正文段落、橙色重点、全宽图片、缩小居中图片、GIF、数据图、图注/来源、作者信息和结尾品牌引导。
+## 排版参数与阅读节奏
 
-公众号正文使用基础HTML和内联CSS；不依赖外部CSS/JS、远程字体、iframe或复杂脚本。移动预览外层CSS只用于本地模拟，不混入正文HTML。
+赛博墨拓默认正文16–17px、行高1.65–1.8、图注13–14px、白色背景、深色正文、单一强调色#FF6827。保留原文短段落和独立短句，不首行缩进；重点句少量强调，不使用大面积彩色卡片、粗分割线和装饰模块。
 
-## 6. 自动渲染
-使用Python标准库脚本：
-    python scripts/render_wechat_article.py --article article-input.json --manifest asset-manifest.json --out-dir output
+图片按08的story_beat和placement插入，不机械地每隔固定段落插图。连续两张图前说明比较对象，图后解释差异；手机连续约两屏纯文字时检查是否缺少必要证据或动作，但不能为了密度破坏叙事节奏。
 
-输出：article.wechat.html、preview.mobile.html、layout-report.json、asset-manifest.json副本和本地素材副本。
+## 自动渲染与校验
 
-正文素材按manifest的placement.position/order和block_id插入；分享封面不自动插入正文；占位素材只显示明确占位块，不得伪装成真实图片。本地文件路径不是微信公众号可访问地址，缺少微信可访问URL时报告必须标记wechat_ready=false。本地HTML生成不代表微信编辑器或手机端验收通过。
+运行render_wechat_article.py生成article.wechat.html、preview.mobile.html、layout-report.json和manifest副本；再运行validate_wechat_layout.py和scripts目录下全部test_*.py。
 
-## 7. 自动校验
-运行：
-    python scripts/validate_wechat_layout.py --html output/preview.mobile.html --manifest output/asset-manifest.json --article article-input.json
-    python -m unittest discover -s scripts -p "test_*.py" -v
+渲染器不得自动添加正文标题、品牌横条、编辑署名或品牌尾注。demo_fixture必须标记writer_gate_passed=false、wechat_ready=false。自动检查通过只代表结构、Writer Gate和素材映射通过，不代表微信端验收通过。
 
-检查block_id和anchor_text、asset_id唯一性、素材与HTML引用一一对应、封面不进入正文、重复文件复用声明、来源/日期/使用条件/授权、占位说明、本地文件存在、GIF MIME/文件签名、alt、尺寸比例和未替换模板变量。自动检查通过只代表结构和素材映射检查通过。
+## 微信端验收与交接
 
-## 8. 微信端验收
-必须在用户授权的公众号编辑环境中实际检查：导入/粘贴HTML并上传图片资源；检查标题、章节、段落、图注和图片顺序；检查GIF上传后仍动态播放，至少一张完整播放；检查图片压缩、清晰度、加载和窄屏裁切；在手机端从标题滑到结尾；记录通过/返工及具体图号。没有真实编辑器和手机预览证据时，状态必须写“待微信端验收”。
+在用户授权的公众号编辑环境中检查标题与正文分离、段落边界、独立短句、图片顺序、图注、GIF完整播放、图片压缩和手机窄屏效果。没有真实编辑器和手机预览证据时标记“待微信端验收”。
 
-## 9. 交接给草稿模块
-交付最终HTML、标题/摘要/作者、封面、正文素材、manifest和layout-report给wechat-draft。该模块只在用户确认且授权通道可用时保存草稿并回读确认，不重新排版、不改写正文、不自动发布。
+交付HTML、封面、正文素材、Writer Gate结果、manifest和layout-report给wechat-draft。草稿模块只在用户确认且授权通道可用时保存，不改写正文、不自动发布。

@@ -1,15 +1,7 @@
-# 09｜微信公众号图文排版
+# 09｜微信公众号图文排版 V2.0
 
-本模块读取定稿文章与08的asset-manifest.json，按block_id/anchor_block_id组装公众号正文，生成本地手机预览和检查报告。不会自动创建公众号草稿或发布。
+09读取Khazix Writer定稿正文和08的asset-manifest.json，按block_id/anchor_block_id组装公众号正文，生成HTML、移动端预览和检查报告。不会重写文章、自动添加小标题或创建公众号草稿。
 
-在仓库根目录运行：
+正式稿门禁：Khazix Writer三文件已加载；L1–L4全部pass；正文通常4000–8000字；默认无结构性小标题；08素材、GIF和视觉数量计划与manifest一致。
 
-    python skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts/render_wechat_article.py --article skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/examples/article-input.example.json --manifest skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/examples/asset-manifest.example.json --out-dir output/wechat-demo
-
-    python skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts/validate_wechat_layout.py --html output/wechat-demo/preview.mobile.html --manifest output/wechat-demo/asset-manifest.json --article skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/examples/article-input.example.json
-
-    python -m unittest discover -s skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts -p "test_*.py" -v
-
-输出：article.wechat.html、preview.mobile.html、layout-report.json、asset-manifest.json和本地素材副本。
-
-示例内容与素材均为虚构占位，不是已核验文章。占位素材、只有本地路径或未确认GIF手机播放时，不能标记wechat_ready。真实微信编辑器/手机验收必须单独完成。
+渲染器生成HTML与预览，校验器检查Writer Gate、正文锚点、视觉数量和素材映射。示例内容与素材均为虚构占位，明确标记为demo_fixture。Writer Gate未通过、wechat_ready=false，不能作为正式文章或公众号草稿。真实微信编辑器/手机端验收必须单独完成。
