@@ -50,7 +50,8 @@ cp -r skills/<skill-name> ~/.openclaw/skills/
 | `zach-feature-demand-validator` | 自建 | 用 Review、关键词、社区证据判断功能点是不是真需求 |
 | `hv-analysis` | khazix | 横向竞品 + 纵向演变的深度调研报告 |
 | `khazix-writer` | khazix | 模拟“有见识的普通人”写长文，拒绝空洞套话 |
-| `cyber-motuo-content-pipeline` | 自建 · 主控 | 每日三篇微信公众号内容生产：AIHOT采集、选题核验、AI+电商隐私、写作、08视觉、09图文排版、草稿与归档 |
+| `cyber-motuo-content-pipeline` | 自建 · 主控 | 每日三篇公众号长文生产：AIHOT、HKR+六维选题、Khazix Writer四层质检、08视觉、09排版、草稿与归档 |
+| `aihot` | 上游 Skill · 随仓库提供 | 通过AIHOT官方只读接口查询最新资讯、热点、日报和主题动态 |
 | `neat-freak` | khazix | 任务结束后同步项目文档、Agent 记忆和 README |
 | `mattpocock/*` | mattpocock | 工程协作 Skills：TDD、诊断、需求拷问、Issue 拆解等 |
 
@@ -58,14 +59,14 @@ cp -r skills/<skill-name> ~/.openclaw/skills/
 
 ### `cyber-motuo-content-pipeline`
 
-每日三篇公众号内容生产主控，固定覆盖 AI 前沿、AI + 电商、AI 商业探索。流程包含 AIHOT 多路径采集、六维选题评分与标题策划、原始信源核验、亚马逊信息匿名化、Khazix Writer 写作适配、文章质检、视觉包装、微信公众号草稿和腾讯文档归档。
+每日三篇公众号长文生产主控，固定覆盖 AI 前沿、AI + 电商、AI 商业探索。流程包含 AIHOT Skill真实采集、HKR选题门槛、六维评分、文章原型和标题策划、原始信源核验、亚马逊信息匿名化、强制加载Khazix Writer、L1–L4四层自检、08叙事视觉生产、09保留长文节奏的图文排版、微信公众号草稿和腾讯文档归档。标准长文通常4000–8000字；不够深度时换题或标记短稿例外，不凑字数。
 
 主控目录内的 `child_skills/` 包含十个内部模块：01 AIHOT采集、03 选题策划、02 事实核验、04 亚马逊隐私、05 写作适配、06 编辑质检、08 视觉生产、09 微信图文排版、10 草稿保存、11 内容归档。它们是该主控的内部模块，不作为同级顶层 Skill 单独安装。
 
-外部依赖：
-- `khazix-writer`：本仓库已有，作为外部写作方法依赖。
-- `aihot`：从 [AIHOT 官方 Skill](https://aihot.news/aihot-skill/README.md) 单独安装并验证。
-- 微信草稿与腾讯文档写入：需要对应官方授权接口或 MCP/连接器；未连接时只生成可复制稿件，不声称写入成功。
+核心Skills已随仓库提供：
+- `khazix-writer`：`skills/khazix-writer/`，写作前必须读取SKILL.md、content_methodology.md、style_examples.md三个文件并执行L1–L4自检。未加载不得回退通用写作。
+- `aihot`：`skills/aihot/`，包含上游SKILL.md、MIT LICENSE和agents/openai.yaml。AIHOT服务、数据及第三方原文不因Skill文件MIT许可而自动获得商业使用授权；请遵守[AIHOT公开使用规则](https://aihot.news/terms)。
+- 微信草稿与腾讯文档写入：需要对应官方授权接口或MCP/连接器；未连接时只生成可复制稿件，不声称写入成功。
 
 安装主控：
 ```bash
@@ -227,7 +228,7 @@ Amazon 主图、副图、普通 A+ 与高级 A+ 简版视觉需求稿 Skill。
 
 ## 公众号09排版工具
 
-排版模块目录：`skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/`。运行 `scripts/render_wechat_article.py` 生成公众号HTML和移动端预览，再运行 `scripts/validate_wechat_layout.py` 检查正文锚点、素材映射、来源、GIF和占位状态。真实微信编辑器/手机验收仍需单独完成。
+排版模块目录：`skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/`。09默认不增加报告式小标题、品牌横条或重复标题，保留Khazix Writer的短段落、独立短句和连续叙事；只有方法论编号条目或明确批准的例外允许结构标题。运行 `scripts/render_wechat_article.py` 生成公众号HTML和移动端预览，再运行 `scripts/validate_wechat_layout.py` 检查Writer加载证明、L1–L4、字数、正文锚点、视觉数量、素材映射、来源、GIF和占位状态。真实微信编辑器/手机验收仍需单独完成。
 
 ## 研究与写作 Skills
 

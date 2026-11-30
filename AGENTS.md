@@ -15,13 +15,28 @@ This repository is a skills collection. Keep user-facing documentation aligned w
 - There is no root `docs/` directory currently. Sync project knowledge through `README.md`, this file, and skill-local `SKILL.md` / `references/`.
 - Ignore untracked scratch or generated output directories unless the user explicitly asks to publish them.
 
-- `cyber-motuo-content-pipeline` is a top-level installable orchestrator; its ten modules under `child_skills/` are internal workflow modules, not sibling top-level Skills.
-- `child_skills/topic-selection/` implements the autonomous 30-candidate-pool, six-dimension scoring, 5–8 headline variants, and AI-selected daily topics; do not reintroduce a user topic-number selection gate.
-- `child_skills/visual-packaging/` follows the uploaded 08 V1.1 handbook: per-article image ranges, at least one playable body GIF, seven-step visual workflow, and complete asset manifest.
-- `child_skills/wechat-layout/` is the 09 HTML renderer, local preview, asset-anchor mapping, and layout QA module. Run its renderer and validator after visual-packaging and before wechat-draft.
-- `wechat-draft` only saves a user-confirmed draft through an authorized channel; it does not render or rewrite the article and never publishes automatically.
+- `cyber-motuo-content-pipeline` is the top-level installable orchestrator; its ten modules under `child_skills/` are internal workflow modules, not sibling top-level Skills.
+- `skills/aihot/` is the vendored upstream AIHOT Skill. Preserve its MIT LICENSE and upstream instructions; AIHOT service/data and third-party content have separate usage terms.
+- `skills/khazix-writer/` is a mandatory writing dependency for the WeChat pipeline. Before G4, read SKILL.md plus references/content_methodology.md and references/style_examples.md. If any cannot be read, block writing; never fall back to generic copywriting.
+- `child_skills/topic-selection/` implements HKR (Happy/Knowledge/Resonance), six-dimension scoring, five article archetypes, long-form feasibility, 5–8 headline variants, and autonomous topic selection.
+- Standard Khazix Writer long-form target is 4,000–8,000 Chinese characters. Do not pad short news; change topic or record an explicit short-form exception.
+- `child_skills/visual-packaging/` follows 08 V2.0: narrative-beat-based visuals, 15–22 body visual positions for standard long-form, 2–4 GIF target with at least one genuine playable GIF, seven-step workflow, rights tracking, and complete asset manifest.
+- `child_skills/wechat-layout/` is the 09 renderer and validator. It must preserve short paragraphs, standalone lines and continuous narrative; no structural headings by default. Run renderer and validator after 08 and before wechat-draft.
+- The 09 production gate validates Khazix Writer load proof, L1–L4 pass, declared/actual word count, heading exceptions, asset mapping, and 08 visual plan. Demo fixtures are never production-ready.
+- `wechat-draft` only saves a user-confirmed draft through an authorized channel; it does not rewrite the article and never publishes automatically.
 
 ## Validation
+
+For the WeChat pipeline:
+
+```bash
+python -m unittest discover -s skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts -p "test_*.py" -v
+python skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts/render_wechat_article.py --article skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/examples/article-input.example.json --manifest skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/examples/asset-manifest.example.json --out-dir output/wechat-demo
+python skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts/validate_wechat_layout.py --html output/wechat-demo/preview.mobile.html --manifest output/wechat-demo/asset-manifest.json --article skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/examples/article-input.example.json
+```
+
+The example is a demo fixture, not a production article. It must report `writer_gate_passed=false` and `wechat_ready=false`.
+
 
 For `amz-market-research-orchestrated`, common checks are:
 
