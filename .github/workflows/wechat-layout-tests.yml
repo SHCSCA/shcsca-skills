@@ -1,4 +1,4 @@
-name: WeChat layout validation
+name: WeChat layout and Writer Gate validation
 
 on:
   push:
@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Run unit tests
+      - name: Run unit tests (Writer Gate, narrative layout and asset mapping)
         run: |
           python -m unittest discover \
             -s skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts \

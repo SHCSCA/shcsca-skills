@@ -298,6 +298,7 @@ shcsca-skills/
     │   ├── scripts/
     │   └── assets/
     ├── zach-feature-demand-validator/     # 自建 · 功能需求验证
+    ├── aihot/                             # 上游 · AIHOT Agent Skill（MIT仅覆盖Skill文件）
     ├── hv-analysis/                       # khazix · 横纵分析法
     ├── khazix-writer/                     # khazix · 长文写作
     ├── neat-freak/                        # khazix · 任务收尾同步
