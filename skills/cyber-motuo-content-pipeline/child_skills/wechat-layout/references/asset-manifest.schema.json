@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cyber Motuo 08 Asset Manifest V2",
+  "type": "object",
+  "required": [
+    "article_id",
+    "article_title",
+    "article_type",
+    "blocks",
+    "assets",
+    "article_archetype",
+    "writer_skill",
+    "writer_qa",
+    "word_count_cn",
+    "format_policy",
+    "visual_plan"
+  ],
+  "properties": {
+    "article_id": {
+      "type": "string"
+    },
+    "article_title": {
+      "type": "string"
+    },
+    "article_type": {
+      "enum": [
+        "ai-frontier",
+        "ai-commerce",
+        "ai-business",
+        "news",
+        "research",
+        "tutorial",
+        "other"
+      ]
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "block_id",
+          "kind",
+          "anchor_text"
+        ],
+        "properties": {
+          "block_id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "lead",
+              "paragraph",
+              "short_line",
+              "numbered_item",
+              "chapter",
+              "highlight",
+              "quote",
+              "conclusion"
+            ]
+          },
+          "anchor_text": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "asset_id",
+          "kind",
+          "alt",
+          "reader_question",
+          "representation",
+          "source",
+          "acquired_at",
+          "use_conditions",
+          "license_status",
+          "status",
+          "preview_result",
+          "is_placeholder"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "cover",
+              "image",
+              "gif",
+              "chart"
+            ]
+          },
+          "file": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "mime_type": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "reader_question": {
+            "type": "string"
+          },
+          "representation": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          },
+          "acquired_at": {
+            "type": "string"
+          },
+          "use_conditions": {
+            "type": "string"
+          },
+          "license_status": {
+            "type": "string"
+          },
+          "dimensions": {
+            "type": "object",
+            "properties": {
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "placement": {
+            "type": "object",
+            "required": [
+              "anchor_block_id",
+              "position"
+            ],
+            "properties": {
+              "anchor_block_id": {
+                "type": "string"
+              },
+              "position": {
+                "enum": [
+                  "before",
+                  "after"
+                ]
+              },
+              "order": {
+                "type": "integer"
+              }
+            }
+          },
+          "embed_in_body": {
+            "type": "boolean"
+          },
+          "static_fallback": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "preview_result": {
+            "type": "object"
+          },
+          "is_placeholder": {
+            "type": "boolean"
+          },
+          "placeholder_note": {
+            "type": "string"
+          },
+          "reuse_of_asset_id": {
+            "type": "string"
+          },
+          "reuse_mode": {
+            "enum": [
+              "exact_reuse",
+              "derivative"
+            ]
+          },
+          "story_beat": {
+            "type": "string"
+          },
+          "evidence_role": {
+            "type": "string"
+          },
+          "is_illustration": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "article_archetype": {
+      "enum": [
+        "investigation_experiment",
+        "product_experience",
+        "phenomenon_analysis",
+        "tool_sharing",
+        "methodology_sharing",
+        "demo_fixture"
+      ]
+    },
+    "writer_skill": {
+      "type": "object",
+      "required": [
+        "name",
+        "loaded",
+        "source_files"
+      ],
+      "properties": {
+        "name": {
+          "const": "khazix-writer"
+        },
+        "loaded": {
+          "type": "boolean"
+        },
+        "source_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "writer_qa": {
+      "type": "object",
+      "required": [
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "properties": {
+        "L1": {
+          "enum": [
+            "pass",
+            "revise",
+            "block",
+            "not_run"
+          ]
+        },
+        "L2": {
+          "enum": [
+            "pass",
+            "revise",
+            "block",
+            "not_run"
+          ]
+        },
+        "L3": {
+          "enum": [
+            "pass",
+            "revise",
+            "block",
+            "not_run"
+          ]
+        },
+        "L4": {
+          "enum": [
+            "pass",
+            "revise",
+            "block",
+            "not_run"
+          ]
+        }
+      }
+    },
+    "word_count_cn": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "format_policy": {
+      "type": "object",
+      "required": [
+        "allow_structural_headings"
+      ],
+      "properties": {
+        "allow_structural_headings": {
+          "type": "boolean"
+        },
+        "heading_exception_reason": {
+          "type": "string"
+        }
+      }
+    },
+    "visual_plan": {
+      "type": "object",
+      "required": [
+        "body_visual_count",
+        "gif_count",
+        "adjustment_reason"
+      ],
+      "properties": {
+        "body_visual_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gif_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "adjustment_reason": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
