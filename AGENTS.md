@@ -16,7 +16,10 @@ This repository is a skills collection. Keep user-facing documentation aligned w
 - Ignore untracked scratch or generated output directories unless the user explicitly asks to publish them.
 
 - `cyber-motuo-content-pipeline` is a top-level installable orchestrator; its ten modules under `child_skills/` are internal workflow modules, not sibling top-level Skills.
-- `child_skills/wechat-layout/` is the 09 HTML assembly, local preview, asset-anchor mapping, and layout QA module. It runs after `visual-packaging` and before `wechat-draft`.
+- `child_skills/topic-selection/` implements the autonomous 30-candidate-pool, six-dimension scoring, 5–8 headline variants, and AI-selected daily topics; do not reintroduce a user topic-number selection gate.
+- `child_skills/visual-packaging/` follows the uploaded 08 V1.1 handbook: per-article image ranges, at least one playable body GIF, seven-step visual workflow, and complete asset manifest.
+- `child_skills/wechat-layout/` is the 09 HTML renderer, local preview, asset-anchor mapping, and layout QA module. Run its renderer and validator after visual-packaging and before wechat-draft.
+- `wechat-draft` only saves a user-confirmed draft through an authorized channel; it does not render or rewrite the article and never publishes automatically.
 - `wechat-draft` only saves a user-approved draft through an authorized channel; it does not render or rewrite the article and never publishes automatically.
 
 ## Validation

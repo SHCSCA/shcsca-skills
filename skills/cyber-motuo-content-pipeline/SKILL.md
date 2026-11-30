@@ -61,14 +61,16 @@ description: >
 读取 `child_skills/aihot-intake/SKILL.md`。至少尝试三条独立获取路径，至少一条返回真实资讯条目。仅读到 API 文档、Skill 说明或网站介绍不算成功。
 若失败，停止选题和写作，输出每条路径的尝试时间、结果、错误和下一步。不得用普通网页新闻冒充 AIHOT 数据。
 
-### G1：选题
-读取 `child_skills/topic-selection/SKILL.md`。每日三篇各占一个内容支柱，尽量选择不同事件。每个候选题必须绑定 AIHOT 条目 ID/URL 和收录时间。
+### G1：03选题策划
+
+读取 `child_skills/topic-selection/SKILL.md`。内部建立三个支柱各最多10个候选的候选池（目标30个），按六维评分排序，AI自主选出每日最终文章；每篇生成5–8个标题候选并选定最终标题、保留两个备选。默认三个支柱各一篇，重大新闻可调整；不足时不凑数。**不等待用户选择编号。**
 
 ### G2：事实核验
 读取 `child_skills/source-verification/SKILL.md`。每篇必须回到原始公告、论文、产品文档或原始报道。关键数据和状态未核验，不得进入正式稿。
 
 ### G3：亚马逊隐私
-凡涉及亚马逊、跨境电商、用户工作经验或商品运营，强制读取 `child_skills/amazon-privacy/SKILL.md`。真实产品识别信息和经营数据不得出现在公开稿件中。
+
+凡涉及亚马逊、跨境电商、用户工作经验或商品运营，强制读取 `child_skills/amazon-privacy/SKILL.md`。写作前检查一次；08完成图片后、09交付前，再对标题、摘要、正文、图片、GIF、alt、图注和文件名复查。真实产品识别信息和经营数据不得出现在公开稿件中。
 
 ### G4：写作
 先调用外部 `khazix-writer`，再按 `child_skills/writer-adapter/SKILL.md` 适配为赛博墨拓原创表达。只使用已核验资料和用户提供的真实经历。没有亲自测试就不能写“我实测”“我试了”；没有用户经历就不编第一人称故事。
@@ -78,13 +80,16 @@ description: >
 读取 `child_skills/editorial-qa/SKILL.md`。未通过则返工；无法核实的事实删除或明确标注。
 
 ### G6：08 封面与正文视觉生产
-读取 `child_skills/visual-packaging/SKILL.md`。除封面、正文图片和GIF外，必须交付逐图登记表/机器可读资产清单，包含 asset_id、素材类型、文件/URL、来源、版权状态、alt、尺寸、所属正文锚点和占位状态。没有素材时明确标记，不得伪造。
+
+读取 `child_skills/visual-packaging/SKILL.md`，执行《08封面与正文配图规范V1.1》。按稿型规划正文图数量，每篇至少1张真实且完整播放的正文GIF；执行七步视觉流程；交付封面横版/方形裁切、文内首图、正文图片/GIF、逐图登记表和asset-manifest.json。没有真实素材时标记占位，不得伪造；缺少GIF完整播放证据不得标记08通过。
 
 ### G7：09 微信图文排版
-读取 `child_skills/wechat-layout/SKILL.md`。严格依据08的逐图登记表和正文锚点组装图文，不得按文件名猜图位，不得擅自改动已确认正文。生成微信公众号兼容HTML、移动端本地预览和排版检查报告。检查图片漏放/重复/错位、GIF是否仍为GIF、来源和图注、链接、尺寸与占位素材。素材缺失时标记待补，不得把占位图当成真实素材。
+
+读取 `child_skills/wechat-layout/SKILL.md`。使用 `render_wechat_article.py`，严格按08的asset-manifest和正文block_id/anchor_block_id组装图文，不得按文件名猜图位或擅改正文。输出article.wechat.html、preview.mobile.html、layout-report.json和manifest副本。运行validate_wechat_layout.py，检查漏图/重复/错位、GIF格式、来源、图注、链接、尺寸和占位素材。占位素材、本地路径或缺少微信资源URL时标记wechat_ready=false；微信端未实测时标记待验收。
 
 ### G8：微信公众号草稿
-读取 `child_skills/wechat-draft/SKILL.md`。09交付的HTML和素材清单是草稿输入。只有已授权官方接口或连接器可用时才执行真实写入；若浏览器安全策略阻止访问，不得通过 CDP、隐藏接口、备用浏览器或其他方式规避。此时输出可复制图文稿，并明确标记“未写入草稿箱”。只保存草稿，不发布。
+
+读取 `child_skills/wechat-draft/SKILL.md`。只有用户明确确认保存该篇草稿，且官方授权接口/连接器可用时才执行真实写入；若浏览器安全策略阻止访问，不得绕过。此时输出可复制图文稿并明确标记“未写入草稿箱”。只保存草稿，不群发、不发布。
 
 ### G9：内容资产库
 读取 `child_skills/content-archive/SKILL.md`。优先归档到腾讯文档主目录「公众号内容资产库」。必须验证写入成功后才能标记已归档；否则输出 Markdown 并标记待写入。

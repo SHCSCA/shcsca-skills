@@ -58,9 +58,9 @@ cp -r skills/<skill-name> ~/.openclaw/skills/
 
 ### `cyber-motuo-content-pipeline`
 
-每日三篇公众号内容生产主控，固定覆盖 AI 前沿、AI + 电商、AI 商业探索。流程包含 AIHOT 多路径采集、HKR 选题、原始信源核验、亚马逊信息匿名化、Khazix Writer 写作适配、文章质检、视觉包装、微信公众号草稿和腾讯文档归档。
+每日三篇公众号内容生产主控，固定覆盖 AI 前沿、AI + 电商、AI 商业探索。流程包含 AIHOT 多路径采集、六维选题评分与标题策划、原始信源核验、亚马逊信息匿名化、Khazix Writer 写作适配、文章质检、视觉包装、微信公众号草稿和腾讯文档归档。
 
-主控目录内的 `child_skills/` 包含九个内部模块：AIHOT 采集、选题筛选、事实核验、亚马逊隐私、写作适配、编辑质检、视觉包装、微信草稿和内容归档。它们是该主控的内部模块，不作为同级顶层 Skill 单独安装。
+主控目录内的 `child_skills/` 包含十个内部模块：AIHOT 采集、选题筛选、事实核验、亚马逊隐私、写作适配、编辑质检、视觉包装、微信草稿和内容归档。它们是该主控的内部模块，不作为同级顶层 Skill 单独安装。
 
 外部依赖：
 - `khazix-writer`：本仓库已有，作为外部写作方法依赖。
@@ -224,6 +224,10 @@ Amazon 主图、副图、普通 A+ 与高级 A+ 简版视觉需求稿 Skill。
 ```text
 /zach-feature-demand-validator 帮我验证 air fryer 的 steam 功能在美国站是不是真需求
 ```
+
+## 公众号09排版工具
+
+排版模块目录：`skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/`。运行 `scripts/render_wechat_article.py` 生成公众号HTML和移动端预览，再运行 `scripts/validate_wechat_layout.py` 检查正文锚点、素材映射、来源、GIF和占位状态。真实微信编辑器/手机验收仍需单独完成。
 
 ## 研究与写作 Skills
 
