@@ -20,7 +20,6 @@ This repository is a skills collection. Keep user-facing documentation aligned w
 - `child_skills/visual-packaging/` follows the uploaded 08 V1.1 handbook: per-article image ranges, at least one playable body GIF, seven-step visual workflow, and complete asset manifest.
 - `child_skills/wechat-layout/` is the 09 HTML renderer, local preview, asset-anchor mapping, and layout QA module. Run its renderer and validator after visual-packaging and before wechat-draft.
 - `wechat-draft` only saves a user-confirmed draft through an authorized channel; it does not render or rewrite the article and never publishes automatically.
-- `wechat-draft` only saves a user-approved draft through an authorized channel; it does not render or rewrite the article and never publishes automatically.
 
 ## Validation
 

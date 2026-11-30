@@ -15,6 +15,10 @@ class ValidateWechatLayoutTests(unittest.TestCase):
             '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>',
             encoding="utf-8",
         )
+        (self.root / "assets" / "cover.svg").write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>',
+            encoding="utf-8",
+        )
         self.html_path = self.root / "preview.html"
         self.manifest_path = self.root / "manifest.json"
         self.manifest = {
@@ -29,6 +33,13 @@ class ValidateWechatLayoutTests(unittest.TestCase):
                 "mime_type": "image/svg+xml",
                 "alt": "demo image",
                 "source": {"type": "placeholder", "note": "fixture"},
+                "reader_question": "What does the demo image explain?",
+                "representation": "test diagram",
+                "acquired_at": "2026-11-30",
+                "use_conditions": "test only",
+                "license_status": "internal-placeholder",
+                "status": "placeholder",
+                "preview_result": {"local_preview": True},
                 "dimensions": {"width": 10, "height": 10},
                 "placement": {"anchor_block_id": "p-01", "position": "after"},
                 "embed_in_body": True,
@@ -64,7 +75,7 @@ class ValidateWechatLayoutTests(unittest.TestCase):
             '<section data-asset-id="IMG-01" data-anchor-block-id="p-01"></section>'
         )
         errors, _ = validate(self.html_path, self.manifest_path)
-        self.assertTrue(any("Duplicate data-asset-id" in e for e in errors))
+        self.assertTrue(any("Duplicate HTML asset reference" in e for e in errors))
 
     def test_unresolved_template_token_fails(self):
         self.write_fixture('<p data-block-id="p-01">{{PARAGRAPH}}</p><section data-asset-id="IMG-01" data-anchor-block-id="p-01"></section>')
@@ -75,10 +86,18 @@ class ValidateWechatLayoutTests(unittest.TestCase):
         self.manifest["assets"].append({
             "asset_id": "COVER-01",
             "kind": "cover",
-            "file": "assets/demo.svg",
+            "file": "assets/cover.svg",
             "mime_type": "image/svg+xml",
             "alt": "share cover",
             "source": {"type": "placeholder", "note": "fixture"},
+            "reader_question": "What is the article about?",
+            "representation": "cover placeholder",
+            "acquired_at": "2026-11-30",
+            "use_conditions": "test only",
+            "license_status": "internal-placeholder",
+            "status": "placeholder",
+            "preview_result": {"local_preview": True},
+            "dimensions": {"width": 10, "height": 10},
             "embed_in_body": False,
             "is_placeholder": True,
             "placeholder_note": "share cover fixture",
