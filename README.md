@@ -50,7 +50,7 @@ cp -r skills/<skill-name> ~/.openclaw/skills/
 | `zach-feature-demand-validator` | 自建 | 用 Review、关键词、社区证据判断功能点是不是真需求 |
 | `hv-analysis` | khazix | 横向竞品 + 纵向演变的深度调研报告 |
 | `khazix-writer` | khazix | 模拟“有见识的普通人”写长文，拒绝空洞套话 |
-| `cyber-motuo-content-pipeline` | 自建 · 主控 | 每日三篇微信公众号内容生产：AIHOT采集、选题核验、AI+电商隐私、写作、质检、封面、草稿与归档 |
+| `cyber-motuo-content-pipeline` | 自建 · 主控 | 每日三篇微信公众号内容生产：AIHOT采集、选题核验、AI+电商隐私、写作、08视觉、09图文排版、草稿与归档 |
 | `neat-freak` | khazix | 任务结束后同步项目文档、Agent 记忆和 README |
 | `mattpocock/*` | mattpocock | 工程协作 Skills：TDD、诊断、需求拷问、Issue 拆解等 |
 

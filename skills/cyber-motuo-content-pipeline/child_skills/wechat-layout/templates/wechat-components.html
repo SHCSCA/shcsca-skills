@@ -1,0 +1,75 @@
+<!--
+赛博墨拓09：微信公众号兼容组件片段
+规则：组件仅使用基础HTML和内联样式。将占位变量替换为已核验内容。
+最终发布时不要把本文件的说明注释复制进公众号正文。
+-->
+
+<!-- 文章顶部 -->
+<section style="margin: 0 8px 18px 8px; color: #222222; font-family: -apple-system-font, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;">
+  <p style="margin: 0 0 8px 0; font-size: 22px; line-height: 1.45; font-weight: 700; letter-spacing: 0.5px; text-align: left;">{{TITLE}}</p>
+  <p style="margin: 0; font-size: 12px; line-height: 1.7; color: #888888; letter-spacing: 0.5px;">{{COLUMN}} · {{AUTHOR}} · {{DATE}}</p>
+</section>
+
+<!-- 品牌报道标签 -->
+<section style="margin: 14px 8px 18px 8px; text-align: center;">
+  <span style="display: inline-block; padding: 3px 10px; background-color: #7F7F7F; color: #FFFFFF; font-size: 13px; line-height: 1.5; letter-spacing: 1px;">{{BRAND_LABEL}}</span>
+</section>
+
+<!-- 导语 -->
+<section style="margin: 0 8px 18px 8px;">
+  <p style="margin: 0 0 12px 0; color: #222222; font-size: 15px; line-height: 1.75; letter-spacing: 1px; text-align: justify;">{{LEAD_PARAGRAPH}}</p>
+</section>
+
+<!-- 章节标题：单行或双行 -->
+<section style="margin: 28px 8px 16px 8px; text-align: center;">
+  <p style="margin: 0; color: #222222; font-size: 19px; line-height: 1.6; letter-spacing: 1px; font-weight: 700; text-align: center;">{{CHAPTER_TITLE}}</p>
+  <p style="margin: 6px 0 0 0; color: #888888; font-size: 12px; line-height: 1.6; letter-spacing: 0.5px; text-align: center;">{{CHAPTER_SUBTITLE}}</p>
+</section>
+
+<!-- 正文段落 -->
+<p data-block-id="{{BLOCK_ID}}" style="margin: 0 8px 12px 8px; color: #222222; font-size: 15px; line-height: 1.75; letter-spacing: 1px; text-align: justify;">{{PARAGRAPH}}</p>
+
+<!-- 普通重点 -->
+<p style="margin: 0 8px 12px 8px; color: #222222; font-size: 15px; line-height: 1.75; letter-spacing: 1px; text-align: justify;"><strong>{{BOLD_TEXT}}</strong></p>
+
+<!-- 橙色重点 -->
+<p style="margin: 0 8px 14px 8px; color: #FF6827; font-size: 15px; line-height: 1.75; letter-spacing: 1px; font-weight: 700; text-align: justify;">{{ORANGE_HIGHLIGHT}}</p>
+
+<!-- 全宽图片；asset_id和anchor必须来自08 manifest -->
+<section data-asset-id="{{ASSET_ID}}" data-anchor-block-id="{{ANCHOR_BLOCK_ID}}" data-asset-kind="image" style="margin: 16px 0; text-align: center;">
+  <img src="{{ASSET_URL}}" alt="{{ALT_TEXT}}" style="display: block; width: 100%; height: auto; margin: 0 auto;" />
+  <p style="margin: 6px 8px 0 8px; color: #888888; font-size: 12px; line-height: 1.6; letter-spacing: 0.5px; text-align: center;">{{CAPTION}}</p>
+</section>
+
+<!-- 居中缩小图片 -->
+<section data-asset-id="{{ASSET_ID}}" data-anchor-block-id="{{ANCHOR_BLOCK_ID}}" data-asset-kind="image" style="margin: 16px 8px; text-align: center;">
+  <img src="{{ASSET_URL}}" alt="{{ALT_TEXT}}" style="display: block; width: 76%; max-width: 100%; height: auto; margin: 0 auto;" />
+  <p style="margin: 6px 0 0 0; color: #888888; font-size: 12px; line-height: 1.6; text-align: center;">{{CAPTION}}</p>
+</section>
+
+<!-- GIF：src必须是真实GIF资源；禁止用静态图冒充 -->
+<section data-asset-id="{{ASSET_ID}}" data-anchor-block-id="{{ANCHOR_BLOCK_ID}}" data-asset-kind="gif" style="margin: 16px 0; text-align: center;">
+  <img src="{{GIF_URL}}" alt="{{ALT_TEXT}}" style="display: block; width: 100%; height: auto; margin: 0 auto;" />
+  <p style="margin: 6px 8px 0 8px; color: #888888; font-size: 12px; line-height: 1.6; text-align: center;">{{CAPTION}}</p>
+</section>
+
+<!-- 数据图/信息图：图表必须在图像源文件中完成并附来源 -->
+<section data-asset-id="{{ASSET_ID}}" data-anchor-block-id="{{ANCHOR_BLOCK_ID}}" data-asset-kind="chart" style="margin: 18px 0; text-align: center;">
+  <img src="{{CHART_URL}}" alt="{{ALT_TEXT}}" style="display: block; width: 100%; height: auto; margin: 0 auto;" />
+  <p style="margin: 6px 8px 0 8px; color: #888888; font-size: 12px; line-height: 1.6; text-align: center;">数据来源：{{SOURCE_LABEL}}</p>
+</section>
+
+<!-- 结尾观点 -->
+<section style="margin: 24px 8px 18px 8px;">
+  <p style="margin: 0 0 10px 0; color: #FF6827; font-size: 16px; line-height: 1.7; font-weight: 700; letter-spacing: 0.5px;">{{ENDING_POINT}}</p>
+  <p style="margin: 0; color: #222222; font-size: 15px; line-height: 1.75; letter-spacing: 1px; text-align: justify;">{{ENDING_PARAGRAPH}}</p>
+</section>
+
+<!-- 作者信息 -->
+<p style="margin: 22px 8px 6px 8px; color: #888888; font-size: 12px; line-height: 2; letter-spacing: 1px; text-align: left;">编辑：{{EDITOR}}</p>
+
+<!-- 品牌引导 -->
+<section style="margin: 18px 8px 24px 8px; text-align: center;">
+  <p style="margin: 0 0 6px 0; color: #222222; font-size: 14px; line-height: 1.75; font-weight: 700;">{{BRAND_NAME}}</p>
+  <p style="margin: 0; color: #888888; font-size: 12px; line-height: 1.7;">{{FOLLOW_PROMPT}}</p>
+</section>

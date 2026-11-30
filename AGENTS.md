@@ -15,7 +15,9 @@ This repository is a skills collection. Keep user-facing documentation aligned w
 - There is no root `docs/` directory currently. Sync project knowledge through `README.md`, this file, and skill-local `SKILL.md` / `references/`.
 - Ignore untracked scratch or generated output directories unless the user explicitly asks to publish them.
 
-- `cyber-motuo-content-pipeline` is a top-level installable orchestrator; its nine modules under `child_skills/` are internal workflow modules, not sibling top-level Skills.
+- `cyber-motuo-content-pipeline` is a top-level installable orchestrator; its ten modules under `child_skills/` are internal workflow modules, not sibling top-level Skills.
+- `child_skills/wechat-layout/` is the 09 HTML assembly, local preview, asset-anchor mapping, and layout QA module. It runs after `visual-packaging` and before `wechat-draft`.
+- `wechat-draft` only saves a user-approved draft through an authorized channel; it does not render or rewrite the article and never publishes automatically.
 
 ## Validation
 
