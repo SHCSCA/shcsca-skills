@@ -5,6 +5,7 @@ import argparse, html, json, shutil
 from pathlib import Path
 from urllib.parse import urlparse
 from writer_gate import countable_body_assets, is_gif_resource, validate_writer_gate
+from v231_runtime import enabled, render_footer, check_output
 
 PRODUCTION={"body_font":"16px","body_line":"1.75","body_letter":"0.5px","chapter_font":"20px","caption_font":"13px","ink":"#1E5646","accent":"#B8864B"}
 REFERENCE={"body_font":"15px","body_line":"1.75","body_letter":"1px","chapter_font":"19px","caption_font":"12px","ink":"#FF6827","accent":"#FF6827"}
@@ -42,18 +43,20 @@ def bundle_manifest(manifest, manifest_dir, output_dir):
     assets = []
     for original in manifest.get("assets", []):
         asset = dict(original)
-        file = asset.get("file")
-        if file and not remote(file):
-            source = local_path(manifest_dir, file)
-            if source.is_file():
-                relative = source.relative_to(manifest_dir)
-                target = local_path(output_dir, Path("assets") / relative)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                if source != target:
-                    shutil.copy2(source, target)
-                asset["file"] = target.relative_to(output_dir.resolve()).as_posix()
-            elif not asset.get("is_placeholder"):
-                raise FileNotFoundError(f"{asset.get('asset_id')}: asset file not found: {source}")
+        file_keys = ("file", "static_fallback", "playback_file") if enabled(manifest) else ("file",)
+        for key in file_keys:
+            file = asset.get(key)
+            if file and not remote(file):
+                source = local_path(manifest_dir, file)
+                if source.is_file():
+                    relative = source.relative_to(manifest_dir)
+                    target = local_path(output_dir, Path("assets") / relative)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    if source != target:
+                        shutil.copy2(source, target)
+                    asset[key] = target.relative_to(output_dir.resolve()).as_posix()
+                elif not asset.get("is_placeholder"):
+                    raise FileNotFoundError(f"{asset.get('asset_id')}: asset file not found: {source}")
         assets.append(asset)
     return {**manifest, "assets": assets, "_manifest_dir": str(output_dir.resolve())}
 
@@ -77,6 +80,9 @@ def render_asset(asset,manifest_dir,output_dir,preset):
         width=int(asset.get("display_width_percent",100))
         if not 25<=width<=100: raise ValueError(f"{asset['asset_id']}: display_width_percent must be 25..100")
         content=f'<img src="{esc(src)}" alt="{alt}" style="display:block;width:{width}%;height:auto;max-width:100%;margin:0 auto;" />'
+        media_url = asset.get("source", {}).get("media_url")
+        if media_url:
+            content = f'<a href="{esc(media_url)}" title="打开官方原声演示">{content}</a>'
     if caption:
         content+=f'<p style="margin:6px 8px 0;color:#888;font-size:{style["caption_font"]};line-height:1.6;text-align:center;">{caption}</p>'
     section=f'<section data-asset-id="{aid}" data-anchor-block-id="{anchor}" data-asset-kind="{kind}" style="margin:16px 0;text-align:center;">{content}</section>'
@@ -88,7 +94,8 @@ def render_block(block,preset,allow_headings=False):
     bid,kind,text=esc(block["block_id"]),block.get("kind","paragraph"),esc(block.get("text",""))
     if kind=="chapter":
         if not allow_headings: raise ValueError(f"{block['block_id']}: structural headings disabled by default")
-        return f'<p data-block-id="{bid}" style="margin:28px 8px 16px;font-size:20px;font-weight:700;text-align:center;">{text}</p>'
+        text = text.replace("\n", "<br />")
+        return f'<p data-block-id="{bid}" style="margin:32px 8px 20px;font-size:20px;line-height:1.6;font-weight:700;color:#1E5646;text-align:center;">{text}</p>'
     if kind=="short_line": return f'<p data-block-id="{bid}" style="margin:2px 8px 16px;font-size:{style["body_font"]};line-height:{style["body_line"]};">{text}</p>'
     if kind=="numbered_item": return f'<p data-block-id="{bid}" style="margin:0 8px 14px;font-size:{style["body_font"]};line-height:{style["body_line"]};">{text}</p>'
     if kind=="lead": return f'<p data-block-id="{bid}" style="margin:0 8px 16px;font-size:17px;line-height:1.8;">{text}</p>'
@@ -129,7 +136,13 @@ def render_article(article,manifest,output_dir,preset):
         parts.append(render_block(block,preset,allow_headings=article.get('format_policy',{}).get('allow_structural_headings') is True))
         for asset in sorted(group["after"],key=lambda a:a.get("placement",{}).get("order",0)):
             s,info=render_asset(asset,manifest_dir,output_dir,preset); parts.append(s); rendered.append(info)
-    body="\\n".join(parts)
+    if enabled(article):
+        parts.append(render_footer(article))
+    body="\n".join(parts)
+    if enabled(article):
+        stability = check_output(body, article)
+        if stability["errors"]:
+            raise ValueError("V2.3.1 footer check failed: " + "; ".join(stability["errors"]))
     assets=manifest.get("assets",[])
     placeholders=[a["asset_id"] for a in assets if a.get("is_placeholder")]
     missing_urls=[a["asset_id"] for a in assets if a.get("embed_in_body",a.get("kind")!="cover") and not a.get("is_placeholder") and not a.get("url")]
