@@ -1,10 +1,91 @@
-<!-- 09 手工排版组件。作者可在定稿时选用，脚本按已批准的正文和素材排版。 -->
-<section style="margin:14px 8px 18px;text-align:center;"><span style="display:inline-block;padding:3px 10px;background:#7F7F7F;color:#FFFFFF;font-size:13px;line-height:1.5;letter-spacing:1px;">{{BRAND_LABEL}}</span></section>
-<p style="margin:0 8px 12px;color:#222222;font-size:16px;line-height:1.75;letter-spacing:0.5px;text-align:justify;">{{LEAD_TEXT}}</p>
-<section style="margin:28px 8px 16px;text-align:center;"><p style="margin:0;color:#222222;font-size:20px;line-height:1.6;font-weight:700;text-align:center;">{{CHAPTER_TITLE}}</p></section>
-<p style="margin:0 8px 12px;color:#222222;font-size:16px;line-height:1.75;letter-spacing:0.5px;text-align:justify;">{{PARAGRAPH}}</p>
-<p style="margin:0 8px 14px;color:#1E5646;font-size:16px;line-height:1.75;font-weight:700;text-align:justify;">{{HIGHLIGHT}}</p>
-<section style="margin:16px 0;text-align:center;"><img src="{{IMAGE_URL}}" alt="{{ALT}}" style="display:block;width:100%;height:auto;margin:0 auto;" /><p style="margin:6px 8px 0;color:#888888;font-size:13px;line-height:1.6;text-align:center;">{{CAPTION}}</p></section>
-<section style="margin:16px 0;text-align:center;"><img src="{{GIF_URL}}" alt="{{ALT}}" style="display:block;width:100%;height:auto;margin:0 auto;" /><p style="margin:6px 8px 0;color:#888888;font-size:13px;line-height:1.6;text-align:center;">{{CAPTION}}</p></section>
-<p style="margin:22px 8px 6px;color:#888888;font-size:12px;line-height:2;">编辑：{{EDITOR}}</p>
-<section style="margin:18px 8px 24px;padding:14px;border-top:3px solid #B8864B;background:#14362C;text-align:center;"><p style="margin:0 0 6px;color:#FFFFFF;font-size:14px;font-weight:700;">{{BRAND_NAME}}</p><p style="margin:0;color:#F4F7F5;font-size:13px;line-height:1.7;">{{FOLLOW_PROMPT}}</p></section>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>赛博墨拓 · 公众号专属排版组件模板（V2.3.1 松烟墨绿 + 暖砂金）</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px 14px 56px;
+      background-color: #F3F5F4;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    .article-card {
+      max-width: 660px;
+      margin: 0 auto;
+      background-color: #FFFFFF;
+      padding: 28px 24px 36px;
+      box-shadow: 0 4px 20px rgba(30, 86, 70, 0.06);
+    }
+  </style>
+</head>
+<body>
+  <article class="article-card" id="wechat-article-shell">
+
+    <!-- 01 顶部品牌头部分割线 -->
+    <section data-component="brand-header" style="margin: 0 0 22px 0; text-align: center;">
+      <p style="margin: 0 0 10px 0; font-size: 12px; color: #8C939D; letter-spacing: 2px;">赛博墨拓 · {{PILLAR_LABEL}}</p>
+      <section style="display: flex; align-items: center; justify-content: center;">
+        <span style="flex: 1; height: 1px; background-color: #E2E8E5;"></span>
+        <span style="padding: 0 14px; font-size: 12px; color: #1E5646; font-weight: 700; letter-spacing: 2.5px;">不端着 · 讲人话 · 真折腾</span>
+        <span style="flex: 1; height: 1px; background-color: #E2E8E5;"></span>
+      </section>
+    </section>
+
+    <!-- 02 一级居中两行叙事小标题 -->
+    <section data-component="h1-narrative" style="margin: 34px 0 20px 0; text-align: center;">
+      <section style="margin: 0 auto 10px auto; width: 26px; height: 3px; background-color: #B8864B;"></section>
+      <p style="margin: 0; font-size: 18.5px; line-height: 1.48; font-weight: 700; color: #1E5646; letter-spacing: 0.5px;">
+        {{H1_LINE_1}}<br />{{H1_LINE_2}}
+      </p>
+    </section>
+
+    <!-- 03 标准短段正文（<=140字） -->
+    <section data-component="body-paragraph" data-block-id="{{BLOCK_ID}}" style="margin: 0 0 16px 0;">
+      <p style="margin: 0 0 16px 0; font-size: 15.5px; line-height: 1.8; letter-spacing: 0.4px; color: #222222;">
+        {{PARAGRAPH_HTML}}
+      </p>
+    </section>
+
+    <!-- 04 极简引用块 -->
+    <blockquote data-component="callout-quote" style="margin: 18px 0 22px 0; padding: 14px 16px; background-color: #F7F9F8; border-left: 3px solid #B8864B;">
+      <p style="margin: 0; font-size: 14px; line-height: 1.72; color: #4A5568;">{{QUOTE_TEXT}}</p>
+    </blockquote>
+
+    <!-- 05 直角无阴影图片与按需浅灰图注 -->
+    <section data-component="image-clean" data-asset-id="{{ASSET_ID}}" style="margin: 22px 0 26px 0; text-align: center;">
+      <img src="{{IMAGE_SRC}}" alt="{{IMAGE_ALT}}" style="display: block; width: 100%; height: auto; border: 0;" />
+      <p data-component="image-caption" style="margin: 8px 0 0 0; font-size: 12px; line-height: 1.5; color: #8C939D; text-align: center;">{{OPTIONAL_CAPTION}}</p>
+    </section>
+
+    <!-- 06 两段式固定结尾关注钩子（严格无参考信源模块；engagement_question 与 lead_magnet_keyword 为必填字段） -->
+    <section data-component="fixed-follow-hook" style="margin: 34px 0 0 0;">
+      <section data-component="reader-engagement" style="padding: 18px 20px; background-color: #F4F7F5; border-left: 3px solid #1E5646; margin: 0 0 20px 0;">
+        <p style="margin: 0 0 8px 0; font-size: 15.5px; font-weight: 700; color: #1E5646;">
+          {{ENGAGEMENT_TITLE}}
+        </p>
+        <p style="margin: 0; font-size: 14.5px; line-height: 1.75; color: #374151;">
+          {{ENGAGEMENT_QUESTION}}
+        </p>
+      </section>
+
+      <section data-component="brand-follow-card" style="padding: 22px 20px; background-color: #14362C; border-top: 3px solid #B8864B; text-align: center;">
+        <p style="margin: 0 0 6px 0; font-size: 12px; letter-spacing: 2.5px; color: #DBB27A; font-weight: 700;">
+          赛博墨拓 · 关注不迷路
+        </p>
+        <p style="margin: 0 0 10px 0; font-size: 16px; line-height: 1.55; font-weight: 700; color: #FFFFFF;">
+          不吹泡沫，只聊真实跑通的野生工作流、AI 大事件人话翻译与轻量化玩法
+        </p>
+        <p style="margin: 0 0 14px 0; font-size: 13.5px; line-height: 1.65; color: #D7E4DE;">
+          点击上方蓝字关注「赛博墨拓」并点亮星标，后台回复关键词 <strong style="color: #DBB27A;">【{{LEAD_MAGNET_KEYWORD}}】</strong>，直接领本文整理好的实操清单。
+        </p>
+        <p style="margin: 0; font-size: 12.5px; color: #9BB9AF; letter-spacing: 1px;">
+          点赞 · 在看 · 转发给一起折腾 AI 的朋友
+        </p>
+      </section>
+    </section>
+
+  </article>
+</body>
+</html>
