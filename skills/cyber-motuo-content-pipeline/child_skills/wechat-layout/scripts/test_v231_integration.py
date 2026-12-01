@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from test_writer_gate import tiered_fixture, story_approval
 from writer_gate import countable_body_assets, validate_writer_gate
 from v231_runtime import check_output, render_footer
-from render_wechat_article import bundle_manifest
+from render_wechat_article import bundle_manifest, render_article
 from validate_wechat_layout import validate
 
 SAMPLE = "skills/cyber-motuo-content-pipeline/child_skills/writer-adapter/references/cyber-motuo-gold-samples.md"
@@ -70,6 +70,33 @@ class V231IntegrationTests(unittest.TestCase):
         errors, _, metrics = validate_writer_gate(article, manifest)
         self.assertEqual(errors, [])
         self.assertEqual(metrics["gif_count"], 2)
+
+    def test_manifest_upgrade_cannot_bypass_version_consistency(self):
+        for article_version in (None, "2.3"):
+            with self.subTest(article_version=article_version):
+                article, manifest = tiered_fixture()
+                if article_version is not None:
+                    article["pipeline_version"] = article_version
+                manifest["pipeline_version"] = "2.3.1"
+                errors, _, metrics = validate_writer_gate(article, manifest)
+                self.assertTrue(any("pipeline_version" in error for error in errors))
+                self.assertFalse(metrics["writer_gate_passed"])
+                with TemporaryDirectory() as directory:
+                    manifest["_manifest_dir"] = directory
+                    with self.assertRaisesRegex(ValueError, "pipeline_version"):
+                        render_article(article, manifest, Path(directory), "production")
+
+    def test_narrative_source_mentions_render_without_false_rejection(self):
+        article, manifest = self.inputs()
+        article["body"][0]["text"] += "我把这份文档当作参考资料，照着公开步骤核对了一遍。"
+        article["engagement_question"] = "你会怎样核对参考信源？"
+        manifest["assets"][0]["caption"] = "操作截图与参考资料对应。"
+        with TemporaryDirectory() as directory:
+            manifest["_manifest_dir"] = directory
+            body, _, report = render_article(article, manifest, Path(directory), "production")
+            self.assertTrue(report["writer_gate_passed"])
+            self.assertIn("当作参考资料", body)
+            self.assertEqual(check_output(body, article)["errors"], [])
 
     def test_default_follow_copy_requires_no_unverified_auto_reply(self):
         article, _ = self.inputs()

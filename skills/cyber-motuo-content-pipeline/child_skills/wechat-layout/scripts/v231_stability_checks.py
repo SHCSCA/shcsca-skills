@@ -10,10 +10,39 @@ Plug into `validate_wechat_layout.py` and `writer_gate.py`:
 
 from __future__ import annotations
 
+from html.parser import HTMLParser
 from typing import Any, Mapping, Sequence
 
 CORRECT_BRAND = "赛博墨拓"
 WRONG_BRAND_TYPO = "赛博墨" + "脱"
+
+
+class _SourcesSectionParser(HTMLParser):
+    """Identify explicit source components or standalone source headings."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.found = False
+        self.headings = []
+
+    def handle_starttag(self, tag, attrs):
+        if dict(attrs).get("data-component", "").lower() in {"references", "sources"}:
+            self.found = True
+        if tag in {"h1", "h2", "h3", "h4", "h5", "h6", "p", "strong", "b"}:
+            self.headings.append((tag, []))
+
+    def handle_data(self, data):
+        for _, chunks in self.headings:
+            chunks.append(data)
+
+    def handle_endtag(self, tag):
+        for index in range(len(self.headings) - 1, -1, -1):
+            if self.headings[index][0] == tag:
+                _, chunks = self.headings.pop(index)
+                title = "".join("".join(chunks).split()).rstrip(":：").lower()
+                if title in {"参考资料", "参考信源", "参考来源", "参考文献", "references", "sources"}:
+                    self.found = True
+                break
 
 
 def validate_visual_mix(body_assets: Sequence[Mapping[str, Any]], max_text_card_ratio: float = 0.50) -> dict[str, list[str]]:
@@ -36,7 +65,9 @@ def validate_visual_mix(body_assets: Sequence[Mapping[str, Any]], max_text_card_
 def validate_footer_contract(html_text: str, meta: Mapping[str, Any]) -> dict[str, list[str]]:
     """Enforce zero references block in WeChat HTML and mandatory follow-hook fields."""
     errors: list[str] = []
-    if 'data-component="references"' in html_text or "参考信源" in html_text or "参考资料" in html_text:
+    sources = _SourcesSectionParser()
+    sources.feed(html_text)
+    if sources.found:
         errors.append("WeChat body HTML must not render a references/sources block (keep sources in article-record only).")
     if 'data-component="fixed-follow-hook"' not in html_text:
         errors.append("Missing required data-component='fixed-follow-hook' footer block.")

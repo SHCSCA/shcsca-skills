@@ -52,6 +52,20 @@ class TestV231StabilityChecks(unittest.TestCase):
         self.assertTrue(any("paragraph length" in w for w in res["warnings"]))
         self.assertTrue(any("Visual gap" in w for w in res["warnings"]))
 
+    def test_sources_sections_are_detected_from_markup(self) -> None:
+        meta = {"engagement_question": "你想测哪个场景", "lead_magnet_keyword": "工作流"}
+        footer = '<section data-component="fixed-follow-hook">OK</section>'
+        for section in (
+            "<section data-component='references'>链接</section>",
+            '<section data-component="sources">链接</section>',
+            '<h2>参考<strong>资料</strong>：</h2><p>链接</p>',
+            '<p><strong>参考信源</strong></p><p>链接</p>',
+        ):
+            with self.subTest(section=section):
+                errors = validate_footer_contract(section + footer, meta)["errors"]
+                self.assertEqual(len(errors), 1)
+                self.assertIn("references/sources block", errors[0])
+
     def test_brand_name_guard(self) -> None:
         self.assertEqual(validate_brand_name(f"欢迎关注{CORRECT_BRAND}"), [])
         self.assertEqual(len(validate_brand_name(f"欢迎关注{WRONG_BRAND_TYPO}")), 1)

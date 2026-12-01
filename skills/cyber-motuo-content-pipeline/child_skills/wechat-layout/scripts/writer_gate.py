@@ -205,7 +205,7 @@ def validate_writer_gate(article, manifest=None):
             max_gifs = 3
         if gifs and not min_gifs <= len(gifs) <= max_gifs and not has_text(reason):
             errors.append(f"GIF count outside {min_gifs}–{max_gifs} requires adjustment_reason.")
-    if manifest is not None and enabled(article):
+    if manifest is not None and (enabled(article) or enabled(manifest)):
         extra_errors, extra_warnings, extra_metrics = check_input(article, manifest)
         errors.extend(extra_errors)
         warnings.extend(extra_warnings)
