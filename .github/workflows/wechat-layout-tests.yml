@@ -6,11 +6,11 @@ on:
       - master
       - feat/cyber-motuo-wechat-pipeline-v1
     paths:
-      - "skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/**"
+      - "skills/cyber-motuo-content-pipeline/**"
       - ".github/workflows/wechat-layout-tests.yml"
   pull_request:
     paths:
-      - "skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/**"
+      - "skills/cyber-motuo-content-pipeline/**"
       - ".github/workflows/wechat-layout-tests.yml"
   workflow_dispatch:
 
