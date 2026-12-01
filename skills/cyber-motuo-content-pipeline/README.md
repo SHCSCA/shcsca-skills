@@ -1,8 +1,10 @@
-# 赛博墨拓公众号内容生产
+# 赛博墨拓公众号内容生产 V2.3.1
 
 `cyber-motuo-content-pipeline` 是从选题到复盘的公众号主控 Skill。常用题材是工作流与工具实测、AI 大事件解读、轻量化 AI 玩法。AI 加电商适合作为专题，涉及实际业务信息时按隐私规则核查。
 
 [执行规范](SKILL.md) · [封面与标题搭配](references/style-routing-matrix.md) · [质量关卡](references/quality-gates.md) · [返回 Skill 目录](../../README.md#父级-skills)
+
+新版加入品牌范例、配图混排、独立局限节与固定关注尾区。字段和迁移方式见[V2.3.1升级说明](references/v2.3.1-upgrade.md)。
 
 ## 快速开始
 
@@ -22,7 +24,7 @@
 
 ## 安装与依赖
 
-按[仓库安装步骤](../../README.md#安装与使用)保留这三个完整目录：`skills/cyber-motuo-content-pipeline/`、`skills/aihot/`、`skills/khazix-writer/`。执行时读取 [AIHOT 采集说明](../aihot/SKILL.md)和 [Khazix 写作规范](../khazix-writer/SKILL.md)及其两份参考文件。
+按[仓库安装步骤](../../README.md#安装与使用)保留这三个完整目录：`skills/cyber-motuo-content-pipeline/`、`skills/aihot/`、`skills/khazix-writer/`。执行时读取 [AIHOT 采集说明](../aihot/SKILL.md)和 [Khazix 写作规范](../khazix-writer/SKILL.md)及其两份参考文件，并加载[赛博墨拓标杆](child_skills/writer-adapter/references/cyber-motuo-gold-samples.md)。
 
 微信草稿和腾讯文档归档使用已授权的通道。连接不可用时交付本地图文、素材和归档记录，由状态标明实际完成到哪一步。
 
@@ -41,8 +43,8 @@
 ## 封面与动图
 
 - **封面**采用 C1–C5 构图，左上或上部叠加 2–8 字短标题。主体和标题一起进入居中方形安全区，横图底部约 20%–25% 压暗，留给微信平台文字。成品检查横版和方形裁切。
-- **正文**按段落位置放证据、解释或演示，实际图数从 `asset-manifest.json` 重算。每篇默认至少 1 张正文 GIF，且有手机完整播放记录。
-- **纯叙事例外**仅用于确无适合动态呈现内容的稿件。用户明确确认当篇后，清单记录文章 ID、理由和确认出处，排版报告单列豁免。
+- **正文**按段落位置放证据、解释或演示，实际图数从 `asset-manifest.json` 重算。每篇至少1张正文GIF，有多个独立动作时按内容增加，并记录手机完整播放。文字卡最多占正文图位的50%。
+- **固定结尾**包含具体互动问题与品牌关注卡，资料要实际准备，文案采用已确认的交付渠道。
 
 ## 交付与验收
 

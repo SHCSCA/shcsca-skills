@@ -1,4 +1,4 @@
-# 单篇文章研究与交付记录 V2.3
+# 单篇文章研究与交付记录 V2.3.1
 
 ## 基本信息
 日期、文章 ID、档位、内容支柱、原型、来源级别 L1/L2、主备 C/H 套系、目标读者、最终标题和版本。G5.5 五个候选及主推理由单独记录。
@@ -14,6 +14,8 @@ AIHOT item ID/URL、收录时间、原始来源/发布时间、HKR三项判断�
 - SKILL.md加载：
 - content_methodology.md加载：
 - style_examples.md加载：
+- cyber-motuo-gold-samples.md加载：
+- pipeline_version：
 - 正文实际字数：
 - 文章原型：
 - L1硬性规则：
@@ -26,10 +28,14 @@ AIHOT item ID/URL、收录时间、原始来源/发布时间、HKR三项判断�
 标题准确性、事实/逻辑、版权、真实性、AIHOT使用授权、亚马逊隐私（如适用）、结果pass/revise/block。
 
 ## 08视觉交付
-实际正文图数与 GIF 数、叙事节拍、封面 C 套系和 2–8 字短标题、横图与方裁、文内首图、素材清单和逐图记录。验收记录包含手机完整播放证据。若提议纯叙事豁免，记录理由、当篇批准状态和确认出处。
+实际正文图数与 GIF 数、叙事节拍、封面 C 套系和 2–8 字短标题、横图与方裁、文内首图、素材清单和逐图记录。验收记录包含手机完整播放证据。记录文字卡数量与占比、每张GIF的循环结果及图间间距检查。
 
 ## 09图文排版
 article.wechat.html、preview.mobile.html、layout-report.json、Writer Gate结果、正文块/素材锚点、微信资源URL状态、微信编辑器/真机验收、09验收结果。
+
+## 文末互动与关注
+
+engagement_question、lead_magnet_keyword、follow_prompt、资料实际文件、交付渠道及自动回复配置状态。
 
 ## 发布与归档
 用户草稿确认、微信草稿状态与 ID、腾讯文档回读、发布链接与实际发布时间。

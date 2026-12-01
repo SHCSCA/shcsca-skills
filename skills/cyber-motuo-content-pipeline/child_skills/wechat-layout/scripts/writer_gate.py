@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from urllib.parse import parse_qsl, urlsplit
+from v231_runtime import BODY_KINDS, enabled, check_input
 
 REQUIRED_FILES = {
     "skills/khazix-writer/SKILL.md",
@@ -72,7 +73,7 @@ def is_gif_resource(asset):
 def countable_body_assets(manifest):
     return [
         asset for asset in manifest.get("assets", [])
-        if asset.get("kind") in ("image", "chart", "gif")
+        if asset.get("kind") in BODY_KINDS
         and asset.get("embed_in_body") is not False
         and asset.get("is_placeholder") is not True
         and (has_text(asset.get("file")) or has_text(asset.get("url")))
@@ -204,5 +205,10 @@ def validate_writer_gate(article, manifest=None):
             max_gifs = 3
         if gifs and not min_gifs <= len(gifs) <= max_gifs and not has_text(reason):
             errors.append(f"GIF count outside {min_gifs}–{max_gifs} requires adjustment_reason.")
+    if manifest is not None and enabled(article):
+        extra_errors, extra_warnings, extra_metrics = check_input(article, manifest)
+        errors.extend(extra_errors)
+        warnings.extend(extra_warnings)
+        metrics.update(extra_metrics)
     metrics["writer_gate_passed"] = not errors
     return errors, warnings, metrics

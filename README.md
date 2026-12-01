@@ -14,7 +14,7 @@
 | 商品视觉 | [`amz-create-image`](skills/amz-create-image/README.md) | 给摄影师或美工准备主图、副图、普通 A+ 或高级 A+ 的 Excel 需求稿。 |
 | 市场与选品 | [`amz-market-research-orchestrated`](skills/amz-market-research-orchestrated/README.md) | 评估市场进入、竞品与拓品机会，交付可离线打开的研究报告、Markdown 稿和数据包。 |
 | 功能验证 | [`zach-feature-demand-validator`](skills/zach-feature-demand-validator/README.md) | 用评论、关键词和社区讨论验证某项功能需求，交付证据、判断和 CSV。 |
-| 公众号运营 | [`cyber-motuo-content-pipeline`](skills/cyber-motuo-content-pipeline/README.md) | 做深度头条与快评，从选题、核验走到配图、排版、草稿、归档与复盘。 |
+| 公众号运营 | [`cyber-motuo-content-pipeline`](skills/cyber-motuo-content-pipeline/README.md) | V2.3.1深度头条与快评，完成选题核验、混排图文、固定关注尾区、草稿与复盘。 |
 | AI 资讯 | [`aihot`](skills/aihot/SKILL.md) | 通过只读接口查询最新资讯、热点、日报和主题动态。 |
 | 深度研究 | [`hv-analysis`](skills/hv-analysis/SKILL.md) | 纵向追踪演变、横向对比竞品，形成可回查的研究报告。 |
 | 中文长文 | [`khazix-writer`](skills/khazix-writer/SKILL.md) | 按叙事方法完成中文长文，用四层自检校验结构、表达和内容。 |
