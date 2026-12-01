@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Cyber Motuo 08 Asset Manifest V2",
+  "title": "Cyber Motuo 08 Asset Manifest V2.3",
   "type": "object",
   "required": [
     "article_id",
@@ -32,6 +32,18 @@
         "tutorial",
         "other"
       ]
+    },
+    "article_tier": {
+      "enum": ["deep_feature", "quick_take", "legacy_long"]
+    },
+    "source_level": {
+      "enum": ["L1", "L2"]
+    },
+    "cover_playbook": {
+      "enum": ["C1", "C2", "C3", "C4", "C5"]
+    },
+    "headline_playbook": {
+      "enum": ["H1", "H2", "H3", "H4", "H5"]
     },
     "blocks": {
       "type": "array",
@@ -108,6 +120,10 @@
           },
           "caption": {
             "type": "string"
+          },
+          "cover_short_title": {
+            "type": "string",
+            "description": "Text overlaid in the upper part of a list cover, 2–8 non-whitespace characters."
           },
           "reader_question": {
             "type": "string"
@@ -328,6 +344,17 @@
         },
         "adjustment_reason": {
           "type": "string"
+        },
+        "gif_exception": {
+          "type": "object",
+          "required": ["article_id", "pure_narrative", "approved_by_user", "reason", "approval_ref"],
+          "properties": {
+            "article_id": {"type": "string", "pattern": "\\S"},
+            "pure_narrative": {"const": true},
+            "approved_by_user": {"const": true},
+            "reason": {"type": "string", "pattern": "\\S"},
+            "approval_ref": {"type": "string", "pattern": "\\S"}
+          }
         }
       }
     }

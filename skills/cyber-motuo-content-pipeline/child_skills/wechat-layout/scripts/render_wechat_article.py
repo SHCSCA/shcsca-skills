@@ -4,10 +4,10 @@ from __future__ import annotations
 import argparse, html, json, shutil
 from pathlib import Path
 from urllib.parse import urlparse
-from writer_gate import validate_writer_gate
+from writer_gate import countable_body_assets, is_gif_resource, validate_writer_gate
 
-PRODUCTION={"body_font":"16px","body_line":"1.75","body_letter":"0.5px","chapter_font":"20px","caption_font":"13px"}
-REFERENCE={"body_font":"15px","body_line":"1.75","body_letter":"1px","chapter_font":"19px","caption_font":"12px"}
+PRODUCTION={"body_font":"16px","body_line":"1.75","body_letter":"0.5px","chapter_font":"20px","caption_font":"13px","ink":"#1E5646","accent":"#B8864B"}
+REFERENCE={"body_font":"15px","body_line":"1.75","body_letter":"1px","chapter_font":"19px","caption_font":"12px","ink":"#FF6827","accent":"#FF6827"}
 
 def esc(value):
     return html.escape("" if value is None else str(value), quote=True)
@@ -28,10 +28,35 @@ def copy_local_asset(asset,manifest_dir,output_dir):
     if not source.exists():
         if asset.get("is_placeholder"): return None
         raise FileNotFoundError(f"{asset.get('asset_id')}: asset file not found: {source}")
+    if manifest_dir.resolve() == output_dir.resolve():
+        return source.relative_to(output_dir.resolve()).as_posix()
     target_dir=output_dir/"assets"; target_dir.mkdir(parents=True,exist_ok=True)
-    target=target_dir/f"{asset['asset_id']}_{source.name}"
+    target=local_path(target_dir,f"{asset['asset_id']}_{source.name}")
     shutil.copy2(source,target)
     return f"assets/{target.name}"
+
+
+def bundle_manifest(manifest, manifest_dir, output_dir):
+    """Make local paths resolve from the copy of the manifest delivered with the HTML."""
+    manifest_dir = manifest_dir.resolve()
+    assets = []
+    for original in manifest.get("assets", []):
+        asset = dict(original)
+        file = asset.get("file")
+        if file and not remote(file):
+            source = local_path(manifest_dir, file)
+            if source.is_file():
+                relative = source.relative_to(manifest_dir)
+                target = local_path(output_dir, Path("assets") / relative)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if source != target:
+                    shutil.copy2(source, target)
+                asset["file"] = target.relative_to(output_dir.resolve()).as_posix()
+            elif not asset.get("is_placeholder"):
+                raise FileNotFoundError(f"{asset.get('asset_id')}: asset file not found: {source}")
+        assets.append(asset)
+    return {**manifest, "assets": assets, "_manifest_dir": str(output_dir.resolve())}
+
 
 def render_asset(asset,manifest_dir,output_dir,preset):
     aid,kind=esc(asset["asset_id"]),esc(asset["kind"])
@@ -67,8 +92,8 @@ def render_block(block,preset,allow_headings=False):
     if kind=="short_line": return f'<p data-block-id="{bid}" style="margin:2px 8px 16px;font-size:{style["body_font"]};line-height:{style["body_line"]};">{text}</p>'
     if kind=="numbered_item": return f'<p data-block-id="{bid}" style="margin:0 8px 14px;font-size:{style["body_font"]};line-height:{style["body_line"]};">{text}</p>'
     if kind=="lead": return f'<p data-block-id="{bid}" style="margin:0 8px 16px;font-size:17px;line-height:1.8;">{text}</p>'
-    if kind=="highlight": return f'<p data-block-id="{bid}" style="margin:0 8px 14px;color:#FF6827;font-size:{style["body_font"]};line-height:{style["body_line"]};font-weight:700;">{text}</p>'
-    if kind=="quote": return f'<p data-block-id="{bid}" style="margin:16px 12px;padding-left:12px;border-left:3px solid #FF6827;color:#555;font-size:{style["body_font"]};line-height:{style["body_line"]};">{text}</p>'
+    if kind=="highlight": return f'<p data-block-id="{bid}" style="margin:0 8px 14px;color:{style["ink"]};font-size:{style["body_font"]};line-height:{style["body_line"]};font-weight:700;">{text}</p>'
+    if kind=="quote": return f'<p data-block-id="{bid}" style="margin:16px 12px;padding-left:12px;border-left:3px solid {style["accent"]};color:#555;font-size:{style["body_font"]};line-height:{style["body_line"]};">{text}</p>'
     return f'<p data-block-id="{bid}" style="margin:0 8px 12px;font-size:{style["body_font"]};line-height:{style["body_line"]};">{text}</p>'
 
 def render_article(article,manifest,output_dir,preset):
@@ -85,9 +110,11 @@ def render_article(article,manifest,output_dir,preset):
             raise ValueError(f"anchor_text not found in block {mb['block_id']}")
     by_anchor={}; covers=[]
     for asset in manifest.get("assets",[]):
-        if asset.get("kind")=="cover" or asset.get("embed_in_body") is False:
+        if asset.get("kind")=="cover":
             covers.append(asset)
             if asset.get("embed_in_body") is True: raise ValueError(f"{asset['asset_id']}: cover cannot be embedded in body")
+            continue
+        if asset.get("embed_in_body") is False:
             continue
         place=asset.get("placement",{}); anchor=place.get("anchor_block_id"); position=place.get("position","after")
         if anchor not in article_ids: raise ValueError(f"{asset['asset_id']}: unresolved anchor {anchor!r}")
@@ -106,18 +133,30 @@ def render_article(article,manifest,output_dir,preset):
     assets=manifest.get("assets",[])
     placeholders=[a["asset_id"] for a in assets if a.get("is_placeholder")]
     missing_urls=[a["asset_id"] for a in assets if a.get("embed_in_body",a.get("kind")!="cover") and not a.get("is_placeholder") and not a.get("url")]
-    gifs=[a for a in assets if a.get("kind")=="gif" and a.get("embed_in_body",True)]
-    gif_ok=any(a.get("preview_result",{}).get("gif_mobile_playback_confirmed") is True for a in gifs)
+    gifs = [
+        asset for asset in countable_body_assets(manifest)
+        if asset["kind"] == "gif" and is_gif_resource(asset)
+    ]
+    gif_ok = any(
+        isinstance(asset.get("preview_result"), dict)
+        and asset["preview_result"].get("gif_mobile_playback_confirmed") is True
+        for asset in gifs
+    )
+    gif_waived = gate_metrics.get("gif_exception_applied") is True
     real_covers=[a for a in covers if not a.get("is_placeholder")]
     writer_gate_passed=article.get("production_status")!="demo_fixture" and not gate_errors
-    ready=writer_gate_passed and not placeholders and not missing_urls and bool(real_covers) and all(a.get("url") for a in real_covers) and bool(gifs) and gif_ok
+    ready=writer_gate_passed and not placeholders and not missing_urls and bool(real_covers) and all(a.get("url") for a in real_covers) and (gif_ok or gif_waived)
     title=esc(article.get("title","")); meta=" · ".join(filter(None,[esc(article.get("column","")),esc(article.get("author","")),esc(article.get("date",""))]))
     preview=f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>*{{box-sizing:border-box}}body{{margin:0;background:#eef0f3;color:#222;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif}}.preview-note{{max-width:677px;margin:0 auto;padding:10px 14px;background:#fff4e8;color:#8a4b16;font-size:12px;line-height:1.6}}.preview-shell{{max-width:677px;min-height:100vh;margin:0 auto;background:#fff;box-shadow:0 0 24px rgba(0,0,0,.06)}}.preview-head{{padding:18px 8px 14px}}.preview-title{{margin:0 0 8px;font-size:22px;line-height:1.45;font-weight:700}}.preview-meta{{margin:0;color:#888;font-size:12px;line-height:1.7}}@media(max-width:480px){{.preview-shell{{width:100%;box-shadow:none}}}}</style></head><body><div class="preview-note">本地移动端排版预览。是否可进入微信草稿箱，以layout-report.json和微信端实测为准。</div><main class="preview-shell"><header class="preview-head"><p class="preview-title">{title}</p><p class="preview-meta">{meta}</p></header><article id="wechat-article" style="padding:0 0 28px;background:#fff;color:#222;font-family:-apple-system-font,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',Arial,sans-serif;">{body}</article></main></body></html>'''
     report={"article_id":article.get("article_id"),"article_title":article.get("title"),"style_preset":preset,"writer_gate_passed":writer_gate_passed,"writer_gate_errors":gate_errors,"writer_gate_warnings":gate_warnings,"writer_gate_metrics":gate_metrics,"local_preview_ready":True,"wechat_ready":bool(ready),"wechat_editor_verified":False,"body_block_count":len(blocks),"embedded_asset_count":len(rendered),"cover_asset_ids":[a.get("asset_id") for a in covers],"placeholder_asset_ids":placeholders,"assets_missing_wechat_url":missing_urls,"gif_asset_ids":[a.get("asset_id") for a in gifs],"gif_mobile_playback_confirmed":gif_ok,"rendered_assets":rendered,"warnings":[]}
     if article.get("production_status")=="demo_fixture": report["warnings"].append("demo_fixture仅用于渲染测试，Writer Gate未通过，不得发布。")
     if placeholders: report["warnings"].append("占位素材尚未替换，不能进入正式草稿。")
     if missing_urls: report["warnings"].append("部分素材只有本地路径，需上传微信或替换为可访问URL。")
-    if not gif_ok: report["warnings"].append("未发现至少一张GIF的手机完整播放确认记录。")
+    report["gif_exception_applied"] = gif_waived
+    if gif_waived:
+        report["gif_exception_reason"] = gate_metrics["gif_exception_reason"]
+    elif not gif_ok:
+        report["warnings"].append("未发现至少一张GIF的手机完整播放确认记录。")
     if not real_covers: report["warnings"].append("缺少已制作的封面素材。")
     return body,preview,report
 
@@ -127,7 +166,8 @@ def main():
     ap.add_argument("--out-dir",required=True,type=Path); ap.add_argument("--preset",choices=("production","reference"),default="production")
     args=ap.parse_args()
     article=json.loads(args.article.read_text(encoding="utf-8")); manifest=json.loads(args.manifest.read_text(encoding="utf-8"))
-    manifest["_manifest_dir"]=str(args.manifest.resolve().parent); args.out_dir.mkdir(parents=True,exist_ok=True)
+    args.out_dir.mkdir(parents=True,exist_ok=True)
+    manifest = bundle_manifest(manifest, args.manifest.parent, args.out_dir)
     body,preview,report=render_article(article,manifest,args.out_dir,args.preset)
     (args.out_dir/"article.wechat.html").write_text(body,encoding="utf-8")
     (args.out_dir/"preview.mobile.html").write_text(preview,encoding="utf-8")

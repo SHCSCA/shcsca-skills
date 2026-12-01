@@ -1,6 +1,9 @@
 """Khazix Writer production gate shared by the WeChat renderer and validator."""
 from __future__ import annotations
+
 import re
+from dataclasses import dataclass
+from urllib.parse import parse_qsl, urlsplit
 
 REQUIRED_FILES = {
     "skills/khazix-writer/SKILL.md",
@@ -8,6 +11,85 @@ REQUIRED_FILES = {
     "skills/khazix-writer/references/style_examples.md",
 }
 ARCHETYPES = {"investigation_experiment", "product_experience", "phenomenon_analysis", "tool_sharing", "methodology_sharing"}
+
+KHAZIX_L1_BANNED_PHRASES = (
+    "说白了", "意味着什么", "这意味着", "本质上", "换句话说", "不可否认",
+    "综上所述", "总的来说", "值得注意的是", "不难发现", "让我们来看看",
+    "让我们拭目以待", "赋能", "抓手",
+)
+
+
+@dataclass(frozen=True)
+class TierRule:
+    word_range: tuple[int, int]
+    visual_range: tuple[int, int]
+    gif_targets: tuple[int, int]
+
+
+TIER_RULES = {
+    "deep_feature": TierRule((3000, 4500), (10, 15), (1, 2)),
+    "quick_take": TierRule((1200, 1800), (4, 8), (1, 1)),
+    "legacy_long": TierRule((4000, 8000), (15, 22), (1, 4)),
+}
+COVER_PLAYBOOKS = {f"C{number}" for number in range(1, 6)}
+HEADLINE_PLAYBOOKS = {f"H{number}" for number in range(1, 6)}
+
+
+def has_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def check_khazix_l1_rules(blocks):
+    violations = []
+    for block in blocks:
+        text = str(block.get("text", ""))
+        label = block.get("block_id", "<missing-id>")
+        for phrase in KHAZIX_L1_BANNED_PHRASES:
+            if phrase in text:
+                violations.append(f"{label}: banned phrase {phrase!r}.")
+        for pattern, name in ((r"[：:]", "colon"), (r"—", "em dash"), (r'[“”"]', "double quote")):
+            if re.search(pattern, text):
+                violations.append(f"{label}: banned {name}.")
+    return violations
+
+
+def is_gif_resource(asset):
+    if asset.get("mime_type") != "image/gif":
+        return False
+    for key in ("file", "url"):
+        value = asset.get(key)
+        if not has_text(value):
+            continue
+        try:
+            parsed = urlsplit(value)
+        except ValueError:
+            continue
+        if parsed.path.lower().endswith(".gif") or ("wx_fmt", "gif") in parse_qsl(parsed.query.lower()):
+            return True
+    return False
+
+
+def countable_body_assets(manifest):
+    return [
+        asset for asset in manifest.get("assets", [])
+        if asset.get("kind") in ("image", "chart", "gif")
+        and asset.get("embed_in_body") is not False
+        and asset.get("is_placeholder") is not True
+        and (has_text(asset.get("file")) or has_text(asset.get("url")))
+    ]
+
+
+def approved_gif_exception(record, article_id):
+    return (
+        isinstance(record, dict)
+        and has_text(article_id)
+        and record.get("article_id") == article_id
+        and record.get("pure_narrative") is True
+        and record.get("approved_by_user") is True
+        and has_text(record.get("reason"))
+        and has_text(record.get("approval_ref"))
+    )
+
 
 def measured_word_count(article):
     text = "".join(str(b.get("text", "")) for b in article.get("body", []))
@@ -35,15 +117,37 @@ def validate_writer_gate(article, manifest=None):
             errors.append(f"Khazix Writer {level} must be pass.")
     if article.get("article_archetype") not in ARCHETYPES:
         errors.append("article_archetype must be one of the five Khazix Writer archetypes.")
+    errors.extend(check_khazix_l1_rules(article.get("body", [])))
+    explicit_tier = "article_tier" in article
+    tier = article.get("article_tier", "legacy_long")
+    if not isinstance(tier, str) or tier not in TIER_RULES:
+        errors.append("article_tier must be deep_feature, quick_take or legacy_long.")
+        metrics["writer_gate_passed"] = False
+        return errors, warnings, metrics
+    metrics["article_tier"] = tier
+    rule = TIER_RULES[tier]
+    for key, values in (
+        ("source_level", {"L1", "L2"}),
+        ("cover_playbook", COVER_PLAYBOOKS),
+        ("headline_playbook", HEADLINE_PLAYBOOKS),
+    ):
+        if explicit_tier or key in article:
+            value = article.get(key)
+            if not isinstance(value, str) or value not in values:
+                errors.append(f"{key} must be one of: {', '.join(sorted(values))}.")
     declared = article.get("word_count_cn")
     if not isinstance(declared, int) or declared < 0:
         errors.append("word_count_cn must be a non-negative integer.")
     elif abs(declared - actual) > max(50, int(actual * 0.02)):
         errors.append(f"word_count_cn {declared} differs from measured body length {actual}.")
     exception = article.get("short_form_exception", {})
-    approved_short = exception.get("approved_by_user") is True and bool(exception.get("reason"))
-    if not 4000 <= actual <= 8000 and not approved_short:
-        errors.append(f"Standard long-form body must be 4000–8000 characters; measured {actual}.")
+    approved_short = (
+        tier == "legacy_long" and exception.get("approved_by_user") is True
+        and has_text(exception.get("reason"))
+    )
+    min_words, max_words = rule.word_range
+    if not min_words <= actual <= max_words and not approved_short:
+        errors.append(f"{tier} body must be {min_words}–{max_words} characters; measured {actual}.")
     policy = article.get("format_policy", {})
     chapters = [b.get("block_id") for b in article.get("body", []) if b.get("kind") == "chapter"]
     if chapters and policy.get("allow_structural_headings") is not True:
@@ -51,23 +155,54 @@ def validate_writer_gate(article, manifest=None):
     if policy.get("allow_structural_headings") is True and not policy.get("heading_exception_reason"):
         errors.append("Structural headings require format_policy.heading_exception_reason.")
     if manifest is not None:
-        for key in ("writer_skill", "writer_qa", "word_count_cn", "article_archetype", "format_policy"):
+        for key in (
+            "writer_skill", "writer_qa", "word_count_cn", "article_archetype", "format_policy",
+            "article_tier", "source_level", "cover_playbook", "headline_playbook",
+        ):
             if manifest.get(key) != article.get(key):
                 errors.append(f"Manifest {key} does not match article input.")
-        body_assets = [a for a in manifest.get("assets", []) if a.get("kind") != "cover" and a.get("embed_in_body") is not False]
-        gifs = [a for a in body_assets if a.get("kind") == "gif"]
+        if explicit_tier or "cover_playbook" in article:
+            for cover in manifest.get("assets", []):
+                if cover.get("kind") == "cover" and cover.get("is_placeholder") is not True:
+                    short_title = cover.get("cover_short_title")
+                    if not has_text(short_title) or not 2 <= len("".join(short_title.split())) <= 8:
+                        errors.append(f"{cover.get('asset_id')}: cover_short_title must be 2–8 characters.")
+        body_assets = countable_body_assets(manifest)
+        gifs = []
+        for asset in body_assets:
+            if asset["kind"] != "gif":
+                continue
+            if is_gif_resource(asset):
+                gifs.append(asset)
+            else:
+                errors.append(f"{asset.get('asset_id')}: invalid GIF resource in body.")
         plan = manifest.get("visual_plan", {})
-        metrics.update({"body_visual_count": len(body_assets), "gif_count": len(gifs)})
+        article_id = article.get("article_id")
+        waiver = (
+            not gifs and manifest.get("article_id") == article_id
+            and approved_gif_exception(plan.get("gif_exception"), article_id)
+        )
+        metrics.update({
+            "body_visual_count": len(body_assets),
+            "gif_count": len(gifs),
+            "gif_exception_applied": waiver,
+        })
+        if waiver:
+            metrics["gif_exception_reason"] = plan["gif_exception"]["reason"]
         if plan.get("body_visual_count") != len(body_assets):
             errors.append("visual_plan.body_visual_count mismatch.")
         if plan.get("gif_count") != len(gifs):
             errors.append("visual_plan.gif_count mismatch.")
-        if not gifs:
-            errors.append("Production article requires at least one body GIF.")
-        reason = plan.get("adjustment_reason", "")
-        if not 15 <= len(body_assets) <= 22 and not reason:
-            errors.append("Visual count outside 15–22 requires adjustment_reason.")
-        if not 2 <= len(gifs) <= 4 and not reason:
-            errors.append("GIF count outside 2–4 requires adjustment_reason.")
+        if not gifs and not waiver:
+            errors.append("Production article requires at least one body GIF or a recorded user-approved pure narrative exception.")
+        reason = plan.get("adjustment_reason")
+        min_visuals, max_visuals = rule.visual_range
+        if not min_visuals <= len(body_assets) <= max_visuals and not has_text(reason):
+            errors.append(f"Visual count outside {min_visuals}–{max_visuals} requires adjustment_reason.")
+        min_gifs, max_gifs = rule.gif_targets
+        if tier == "deep_feature" and article.get("article_archetype") in ("product_experience", "tool_sharing"):
+            max_gifs = 3
+        if gifs and not min_gifs <= len(gifs) <= max_gifs and not has_text(reason):
+            errors.append(f"GIF count outside {min_gifs}–{max_gifs} requires adjustment_reason.")
     metrics["writer_gate_passed"] = not errors
     return errors, warnings, metrics
