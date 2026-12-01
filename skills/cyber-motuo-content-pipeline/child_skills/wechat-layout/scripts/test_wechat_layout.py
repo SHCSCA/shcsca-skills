@@ -1,7 +1,8 @@
 import tempfile
 import unittest
 from pathlib import Path
-from render_wechat_article import render_article
+from render_wechat_article import bundle_manifest, render_article
+from test_writer_gate import story_approval, tiered_fixture
 
 class LayoutTests(unittest.TestCase):
     def setUp(self):
@@ -50,6 +51,48 @@ class LayoutTests(unittest.TestCase):
         manifest["blocks"] = [{"block_id": "h1", "kind": "chapter", "anchor_text": "Heading"}]
         with self.assertRaisesRegex(ValueError, "structural headings disabled"):
             render_article(article, manifest, self.output, "production")
+
+    def test_gif_readiness_uses_actual_body_asset_playback(self):
+        article, manifest = tiered_fixture()
+        manifest["_manifest_dir"] = str(self.root)
+        manifest["assets"].append({
+            "asset_id": "FALLBACK", "kind": "image", "embed_in_body": False,
+            "file": "still.png",
+        })
+        _, _, report = render_article(article, manifest, self.output, "production")
+        self.assertFalse(report["wechat_ready"])
+        self.assertEqual(report["gif_asset_ids"], ["IMG0"])
+        manifest["assets"][0]["preview_result"] = {"gif_mobile_playback_confirmed": True}
+        _, _, report = render_article(article, manifest, self.output, "production")
+        self.assertTrue(report["wechat_ready"])
+        self.assertTrue(report["gif_mobile_playback_confirmed"])
+        self.assertEqual(report["cover_asset_ids"], ["COVER"])
+
+    def test_approved_narrative_waiver_is_reported_without_playback(self):
+        article, manifest = tiered_fixture(gifs=0)
+        manifest["_manifest_dir"] = str(self.root)
+        manifest["visual_plan"]["gif_exception"] = story_approval()
+        _, _, report = render_article(article, manifest, self.output, "production")
+        self.assertTrue(report["wechat_ready"])
+        self.assertTrue(report["gif_exception_applied"])
+        self.assertFalse(report["gif_mobile_playback_confirmed"])
+        self.assertEqual(report["gif_asset_ids"], [])
+
+    def test_bundled_manifest_preserves_local_gif_and_cover_paths(self):
+        article, manifest = tiered_fixture()
+        gif, cover = manifest["assets"][0], manifest["assets"][-1]
+        for asset, name, media in (
+            (gif, "process.gif", b"GIF89a"), (cover, "cover.png", b"fixture")
+        ):
+            asset.pop("url")
+            asset["file"] = name
+            (self.root / name).write_bytes(media)
+        portable = bundle_manifest(manifest, self.root, self.output)
+        body, _, report = render_article(article, portable, self.output, "production")
+        self.assertTrue(report["local_preview_ready"])
+        self.assertIn('src="assets/process.gif"', body)
+        self.assertEqual((self.output / portable["assets"][0]["file"]).read_bytes(), b"GIF89a")
+        self.assertTrue((self.output / portable["assets"][-1]["file"]).is_file())
 
 if __name__ == "__main__":
     unittest.main()

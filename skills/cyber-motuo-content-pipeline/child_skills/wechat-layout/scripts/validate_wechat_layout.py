@@ -2,7 +2,7 @@
 """Validate WeChat HTML against an 08 asset manifest and article input."""
 from __future__ import annotations
 import argparse,json,re
-from writer_gate import validate_writer_gate
+from writer_gate import is_gif_resource, validate_writer_gate
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
@@ -93,9 +93,8 @@ def validate(html_path,manifest_path,article_path=None):
             elif w/h<0.25 or w/h>4.5: warnings.append(f"{aid}: unusual aspect ratio {w/h:.2f}; confirm crop.")
         if embedded and not a.get("alt"): errors.append(f"{aid}: alt text required.")
         if kind=="gif" and not placeholder:
-            url=a.get("url",""); mime=a.get("mime_type","")
-            gifext=str(f or "").lower().endswith(".gif") or str(url).lower().endswith(".gif") or "wx_fmt=gif" in str(url).lower()
-            if mime!="image/gif" or not gifext: errors.append(f"{aid}: GIF requires image/gif MIME and .gif or wx_fmt=gif resource.")
+            if not is_gif_resource(a):
+                errors.append(f"{aid}: GIF requires image/gif MIME and .gif or wx_fmt=gif resource.")
             if f and not remote(f):
                 try: gp=local_path(manifest_path.parent,f)
                 except ValueError: gp=None

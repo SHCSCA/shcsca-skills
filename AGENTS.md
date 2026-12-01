@@ -1,59 +1,25 @@
 # AGENTS.md
 
-## Project Scope
+## 仓库与文档
 
-This repository is a skills collection. Keep user-facing documentation aligned with the actual `skills/` directory and each skill's `SKILL.md`.
+- 使用 `rg` 和 `rg --files` 搜索。临时文件、测试输出和生成的报告留在本地，除非用户要求提交。
+- 根 [README](README.md) 面向用户，只列可安装的父 Skill。内部模块只在父 Skill 下说明；它们随父目录分发。
+- `SKILL.md` 维护 Agent 执行规则，同目录 README 说明使用、输入和交付。细节优先放在所属 Skill 的 `references/`、`scripts/` 或 `templates/`，由入口链接。保留上游资料的来源与许可。
 
-## Key Rules
+## 维护入口
 
-- Use `rg` / `rg --files` for repository search.
-- Do not treat `amz-market-depth-report`, `amz-lifecycle-strategy-report`, or `amz-demand-gap-report` as top-level skills. They are internal modules under `skills/amz-market-research-orchestrated/child_skills/`.
-- `amz-market-research-orchestrated` is the only external trigger for the Amazon market research workflow.
-- `amz-ad-architecture` is a top-level installable skill for Chinese Amazon advertising structures, cost-profit and CPC linkage, metric definitions, negative targeting, and seven-day optimization rules.
-- `amz-create-image` is a top-level installable skill whose default designer handoff is a compact two-sheet workbook (`主图副图` and `A+需求`), including Premium A+ function and scene carousel planning when appropriate.
-- The root README is for human users. Keep it concise and aligned with the actual installable skill directories.
-- There is no root `docs/` directory currently. Sync project knowledge through `README.md`, this file, and skill-local `SKILL.md` / `references/`.
-- Ignore untracked scratch or generated output directories unless the user explicitly asks to publish them.
+| 父 Skill | 维护时优先核对 |
+| --- | --- |
+| [赛博墨拓公众号内容生产](skills/cyber-motuo-content-pipeline/README.md) | 按正文与素材清单校验实际图数、GIF 或当篇获批豁免。保留 Khazix 加载证明、四层质检和微信端验收。保存草稿须获用户明确确认，发布由人工完成。 |
+| [Amazon 市场调研](skills/amz-market-research-orchestrated/README.md) | 主控统一调度。客户版按唯一清洗数据包和对应模板生成。完整交付与诊断交付使用不同验收状态。 |
+| [Amazon 广告架构](skills/amz-ad-architecture/SKILL.md) | 七张基础工作表的功能、CPC 与成本口径、总预算及来源公式。 |
+| [Amazon 商品视觉需求稿](skills/amz-create-image/README.md) | 主图副图和 A+ 两阶段工作表、参考图可用性及高级 A+ 轮播布局。 |
 
-- `cyber-motuo-content-pipeline` is the top-level installable orchestrator; its ten modules under `child_skills/` are internal workflow modules, not sibling top-level Skills.
-- `skills/aihot/` is the vendored upstream AIHOT Skill. Preserve its MIT LICENSE and upstream instructions; AIHOT service/data and third-party content have separate usage terms.
-- `skills/khazix-writer/` is a mandatory writing dependency for the WeChat pipeline. Before G4, read SKILL.md plus references/content_methodology.md and references/style_examples.md. If any cannot be read, block writing; never fall back to generic copywriting.
-- `child_skills/topic-selection/` implements HKR (Happy/Knowledge/Resonance), six-dimension scoring, five article archetypes, long-form feasibility, 5–8 headline variants, and autonomous topic selection.
-- Standard Khazix Writer long-form target is 4,000–8,000 Chinese characters. Do not pad short news; change topic or record an explicit short-form exception.
-- `child_skills/visual-packaging/` follows 08 V2.0: narrative-beat-based visuals, 15–22 body visual positions for standard long-form, 2–4 GIF target with at least one genuine playable GIF, seven-step workflow, rights tracking, and complete asset manifest.
-- `child_skills/wechat-layout/` is the 09 renderer and validator. It must preserve short paragraphs, standalone lines and continuous narrative; no structural headings by default. Run renderer and validator after 08 and before wechat-draft.
-- The 09 production gate validates Khazix Writer load proof, L1–L4 pass, declared/actual word count, heading exceptions, asset mapping, and 08 visual plan. Demo fixtures are never production-ready.
-- `wechat-draft` only saves a user-confirmed draft through an authorized channel; it does not rewrite the article and never publishes automatically.
+## 验证
 
-## Validation
-
-For the WeChat pipeline:
-
-```bash
-python -m unittest discover -s skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts -p "test_*.py" -v
-python skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts/render_wechat_article.py --article skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/examples/article-input.example.json --manifest skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/examples/asset-manifest.example.json --out-dir output/wechat-demo
-python skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts/validate_wechat_layout.py --html output/wechat-demo/preview.mobile.html --manifest output/wechat-demo/asset-manifest.json --article skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/examples/article-input.example.json
-```
-
-The example is a demo fixture, not a production article. It must report `writer_gate_passed=false` and `wechat_ready=false`.
-
-
-For `amz-market-research-orchestrated`, common checks are:
-
-```bash
-python -m unittest discover -s skills/amz-market-research-orchestrated/scripts -p "test_*.py" -v
-npm run test:amz-browser
-python skills/amz-market-research-orchestrated/scripts/validate_market_research_deliverables.py --dir reports/<report_dir>
-python skills/amz-market-research-orchestrated/scripts/run_visual_parity_audit.py --dir reports/<report_dir>
-python skills/amz-market-research-orchestrated/scripts/run_acceptance_proof.py --dir reports/<report_dir> --depth standard
-python skills/amz-market-research-orchestrated/scripts/run_acceptance_proof.py --dir reports/<report_dir> --depth deep --reference-visual --download-root C:\Users\wz\Downloads\downloadpage
-```
-
-Acceptance semantics:
-
-- Full acceptance requires `overall_pass=true`, `delivery_mode=full_acceptance`, and `full_acceptance_pass=true`.
-- Real reports with insufficient data gates may be valid diagnostic deliveries only when `overall_pass=false`, `delivery_mode=diagnostic_delivery`, and `diagnostic_delivery_pass=true`; do not describe these as complete market conclusions.
-- Visual audits may ignore remote image 400/403/404 resource failures, but JavaScript errors, page errors, missing required components, and layout overflow are still failures.
+- 公众号改动按[父 Skill 的本地验证入口](skills/cyber-motuo-content-pipeline/README.md#交付与验收)运行测试和示例渲染。示例保持 `writer_gate_passed=false` 与 `wechat_ready=false`。
+- 市场调研改动按[父 Skill 的验证步骤](skills/amz-market-research-orchestrated/README.md#维护与验证)运行相关测试和交付检查。完整交付要求 `overall_pass=true`、`delivery_mode=full_acceptance` 和 `full_acceptance_pass=true`。诊断交付标记 `overall_pass=false`、`delivery_mode=diagnostic_delivery` 和 `full_acceptance_pass=false`。视觉审计可单列远程图片 400/403/404，页面脚本错误、溢出和缺组件仍视为失败。
+- 修改入口或移动文档后，核对父 Skill 目录、相对链接和示例命令。依赖须以实际仓库内容为准。
 
 <!-- CODEX-OBSIDIAN-PROTOCOL:START -->
 ## Obsidian 项目记忆
