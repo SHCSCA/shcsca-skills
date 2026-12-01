@@ -1,21 +1,24 @@
 # 09 微信公众号图文排版
 
-本模块属于[赛博墨拓公众号内容生产](../../README.md)。它按已定稿的正文位置和 08 素材清单组装公众号 HTML，不调整作者的段落顺序。
+本模块由[赛博墨拓父 Skill](../../README.md)调度，将定稿和 08 素材清单组装为完整微信图文。
 
 ## 输入与交付
 
 | 文件 | 用途 |
 | --- | --- |
-| `article-input.json` | 已定稿的正文、段落 ID、文章档位与四层质检记录。 |
-| `asset-manifest.json` | 封面、正文素材、段落锚点和手机验收记录。字段见[素材清单 Schema](references/asset-manifest.schema.json)。 |
-| `article.wechat.html` 与 `preview.mobile.html` | 对应的公众号 HTML 和本地手机宽度预览。 |
-| `layout-report.json` | Writer Gate、图片和 GIF 实计、就绪状态及获批豁免。 |
+| article-input.json | 正文、版本、档位、Writer 加载及质检、互动与关注文案 |
+| asset-manifest.json | 实际素材、类别、段落锚点、来源及验收记录 |
+| article.wechat.html | 含固定两段关注尾区的微信正文 |
+| preview.mobile.html | 本地手机宽度预览 |
+| layout-report.json | 关卡结果、图数、GIF、混排与就绪状态 |
 
-程序从正文素材重算图数。默认至少有一张正文 GIF 并记录手机完整播放。当篇纯叙事豁免见 [08 规范](../visual-packaging/SKILL.md)。完整执行约束见[排版 Skill](SKILL.md)。
+新稿在文章和素材清单同步 `pipeline_version="2.3.1"`，可照[新版输入片段](../../references/v2.3.1-upgrade.md#输入示例)准备字段。
+
+文字卡最多占正文图的50%，每篇至少1张GIF，按独立动态内容决定是否增加。固定尾区必需字段为 engagement_question 和 lead_magnet_keyword。follow_prompt 按实际资料交付方式填写，具体要求见[排版规范](SKILL.md)。
 
 ## 本地验证
 
-在仓库根目录运行以下命令。示例是占位演示，能生成预览，但报告应保持 `writer_gate_passed=false` 和 `wechat_ready=false`。
+在仓库根目录运行。示例为占位演示，报告保留 writer_gate_passed=false 和 wechat_ready=false。
 
 ```bash
 python -m unittest discover -s skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts -p "test_*.py" -v
@@ -23,4 +26,4 @@ python skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts/re
 python skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts/validate_wechat_layout.py --html output/wechat-demo/preview.mobile.html --manifest output/wechat-demo/asset-manifest.json --article skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/examples/article-input.example.json
 ```
 
-正式交付另行检查微信编辑器和手机预览中的图片、裁切及播放效果。
+测试覆盖旧输入兼容、素材锚点、新类别、文字卡比例、品牌、固定尾区、字段类型和多张GIF。正式交付继续在微信编辑器与手机端确认裁切、压缩及播放。
