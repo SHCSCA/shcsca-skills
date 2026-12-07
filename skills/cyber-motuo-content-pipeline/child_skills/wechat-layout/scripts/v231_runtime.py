@@ -7,6 +7,7 @@ from pathlib import Path
 
 from v231_stability_checks import (
     validate_brand_name,
+    validate_no_body_captions,
     validate_footer_contract,
     validate_reading_rhythm,
     validate_visual_mix,
@@ -15,8 +16,11 @@ from v231_stability_checks import (
 BODY_KINDS = {"image", "chart", "gif", "text_card", "photo", "screenshot", "data_chart"}
 
 
+SUPPORTED_VERSIONS = {"2.3.1", "2.3.2", "2.3.3"}
+
+
 def enabled(article):
-    return article.get("pipeline_version") == "2.3.1"
+    return isinstance(article, dict) and article.get("pipeline_version") in SUPPORTED_VERSIONS
 
 
 def check_input(article, manifest):
@@ -33,7 +37,11 @@ def check_input(article, manifest):
     warnings = []
     if manifest.get("pipeline_version") != article.get("pipeline_version"):
         errors.append("Manifest pipeline_version does not match article input.")
-    if not any(asset.get("kind") == "gif" for asset in assets):
+    gif_total = sum(1 for asset in assets if asset.get("kind") == "gif")
+    if article.get("pipeline_version") == "2.3.3":
+        if gif_total < 2:
+            errors.append("V2.3.3 requires at least two body GIFs (no 0-GIF waiver).")
+    elif gif_total < 1:
         errors.append("V2.3.1 requires at least one body GIF.")
     text = "\n".join(str(value or "") for value in (
         [article.get("title", ""), article.get("summary", ""),
@@ -42,10 +50,20 @@ def check_input(article, manifest):
         + [str(asset.get(key, "")) for asset in assets for key in ("alt", "caption")]
     ))
     errors.extend(validate_brand_name(text))
-    for field in ("engagement_question", "lead_magnet_keyword"):
-        value = article.get(field)
-        if not isinstance(value, str) or not value.strip():
-            errors.append(f"V2.3.1 requires non-empty {field} text.")
+    quick_take_optional_kw = (
+        article.get("pipeline_version") == "2.3.3"
+        and article.get("article_tier") == "quick_take"
+    )
+    eq_val = article.get("engagement_question")
+    if not isinstance(eq_val, str) or not eq_val.strip():
+        errors.append("V2.3.1 requires non-empty engagement_question text.")
+    kw_val = article.get("lead_magnet_keyword")
+    if quick_take_optional_kw:
+        if kw_val is not None and not isinstance(kw_val, str):
+            errors.append("lead_magnet_keyword must be text when provided.")
+    else:
+        if not isinstance(kw_val, str) or not kw_val.strip():
+            errors.append("V2.3.1 requires non-empty lead_magnet_keyword text.")
     if "follow_prompt" in article and not isinstance(article["follow_prompt"], str):
         errors.append("follow_prompt must be text.")
     required_sample = "skills/cyber-motuo-content-pipeline/child_skills/writer-adapter/references/cyber-motuo-gold-samples.md"
@@ -77,7 +95,9 @@ def check_input(article, manifest):
 def render_footer(article):
     """Use the supplied two-part footer and allow the real delivery route in its copy."""
     source = (Path(__file__).parent.parent / "templates/wechat-components.html").read_text(encoding="utf-8")
-    footer = source[source.index('<section data-component="fixed-follow-hook"'):source.rindex("</article>")].strip()
+    start = source.index('<section data-component="fixed-follow-hook"')
+    end = source.rindex("</article>") if "</article>" in source else len(source)
+    footer = source[start:end].strip()
     follow_prompt = article.get("follow_prompt") or "点击文章顶部的公众号名称，关注「赛博墨拓」并点亮星标，继续一起折腾真实的 AI 工作流。"
     footer = re.sub(
         r"(<p\b[^>]*>)(\s*点击上方蓝字[\s\S]*?)(</p>)",
@@ -85,10 +105,11 @@ def render_footer(article):
         footer,
         count=1,
     )
+    kw_clean = str(article.get("lead_magnet_keyword") or "").strip()
     for key, value in {
-        "ENGAGEMENT_TITLE": article.get("engagement_title", "聊聊你的剪片现场"),
+        "ENGAGEMENT_TITLE": article.get("engagement_title", "聊聊你的真实场景"),
         "ENGAGEMENT_QUESTION": article.get("engagement_question", ""),
-        "LEAD_MAGNET_KEYWORD": article.get("lead_magnet_keyword", ""),
+        "LEAD_MAGNET_KEYWORD": kw_clean,
     }.items():
         footer = footer.replace("{{" + key + "}}", html.escape(value))
     return footer
@@ -97,5 +118,5 @@ def render_footer(article):
 def check_output(html_text, article):
     checked = validate_footer_contract(html_text, article)
     checked["errors"].extend(validate_brand_name(html_text))
+    checked["errors"].extend(validate_no_body_captions(html_text))
     return checked
-

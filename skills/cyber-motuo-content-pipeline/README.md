@@ -1,10 +1,8 @@
-# 赛博墨拓公众号内容生产 V2.3.1
+# 赛博墨拓公众号内容生产
 
-`cyber-motuo-content-pipeline` 是从选题到复盘的公众号主控 Skill。常用题材是工作流与工具实测、AI 大事件解读、轻量化 AI 玩法。AI 加电商适合作为专题，涉及实际业务信息时按隐私规则核查。
+`cyber-motuo-content-pipeline` 是从选题到复盘的公众号主控 Skill。三大核心支柱为：工作流与工具实测、AI 大事件与新产品的人话解读、一人公司与 AI 实战变现（含轻量化 AI 玩法、AI 加电商、AI 独立开发与小游戏实战）。涉及实际业务、独立开发配置或经营信息时按隐私规则核查。
 
-[执行规范](SKILL.md) · [选题、封面与正文配图适配](references/style-routing-matrix.md) · [质量关卡](references/quality-gates.md) · [返回 Skill 目录](../../README.md#父级-skills)
-
-新版加入品牌范例、配图混排、独立局限节与固定关注尾区。字段和迁移方式见[V2.3.1升级说明](references/v2.3.1-upgrade.md)。
+[执行规范](SKILL.md) · [封面与标题搭配](references/style-routing-matrix.md) · [质量关卡](references/quality-gates.md) · [返回 Skill 目录](../../README.md#父级-skills)
 
 ## 快速开始
 
@@ -18,13 +16,12 @@
 | --- | --- | ---: | ---: |
 | 深度头条 `deep_feature` | 默认择优准备 1 篇 | 3,000–4,500 | 10–15 |
 | 快评 `quick_take` | 有清楚判断和足够证据时加 0–1 篇 | 1,200–1,800 | 4–8 |
-| 长文兼容 `legacy_long` | 明确要求「今日三篇全长文」时使用 | 4,000–8,000 | 15–22 |
 
 图数为目标区间，封面另计。每篇按证据和阅读需要排图，偏离时在素材清单说明原因。
 
 ## 安装与依赖
 
-按[仓库安装步骤](../../README.md#安装与使用)保留这三个完整目录：`skills/cyber-motuo-content-pipeline/`、`skills/aihot/`、`skills/khazix-writer/`。执行时读取 [AIHOT 采集说明](../aihot/SKILL.md)和 [Khazix 写作规范](../khazix-writer/SKILL.md)及其两份参考文件，并加载[赛博墨拓标杆](child_skills/writer-adapter/references/cyber-motuo-gold-samples.md)。
+按[仓库安装步骤](../../README.md#安装与使用)保留这三个完整目录：`skills/cyber-motuo-content-pipeline/`、`skills/aihot/`、`skills/khazix-writer/`。执行时读取 [AIHOT 采集说明](../aihot/SKILL.md)和 [Khazix 写作规范](../khazix-writer/SKILL.md)及其两份参考文件。
 
 微信草稿和腾讯文档归档使用已授权的通道。连接不可用时交付本地图文、素材和归档记录，由状态标明实际完成到哪一步。
 
@@ -42,9 +39,8 @@
 
 ## 封面与动图
 
-- **封面**按题材选择 C1–C5 构图，横封用全宽排短标题和主体，方封独立排版，两版都检查实际显示大小。横图底部约 20%–25% 压暗，留给微信标题。文案位置、字号层级和用光实例见[九张封面样本](references/cover-sample-audit.md)。
-- **正文**按文章原型优先取用合适的图种，再按段落位置配证据、解释或演示。实际图数从 `asset-manifest.json` 重算。每篇至少 1 张正文 GIF，有多个独立动作时按内容增加，并记录手机完整播放。文字卡最多占正文图位的 50%。
-- **固定结尾**包含具体互动问题与品牌关注卡，资料要实际准备，文案采用已确认的交付渠道。
+- **封面**采用 C1–C5 构图，左上或上部叠加 2–8 字短标题。横封按全宽构图，方封独立构图，分别按列表尺寸验收。仅在平台由横图自动裁方时检查居中方形安全区。横图底部约 20%–25% 压暗，留给微信平台文字。
+- **正文**按段落位置放证据、解释或演示，实际图数从 `asset-manifest.json` 重算。V2.3.3 新稿每篇强制至少 2 张正文 GIF，不设 0 GIF 豁免，且须有手机完整播放记录。
 
 ## 交付与验收
 

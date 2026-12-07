@@ -404,9 +404,11 @@
       "type": "string",
       "enum": [
         "2.3",
-        "2.3.1"
+        "2.3.1",
+        "2.3.2",
+        "2.3.3"
       ],
-      "description": "New articles and manifests use 2.3.1 together. Older inputs remain compatible."
+      "description": "New articles and manifests use 2.3.3 (compatible with 2.3.2 and 2.3.1). Older inputs remain compatible."
     }
   }
 }

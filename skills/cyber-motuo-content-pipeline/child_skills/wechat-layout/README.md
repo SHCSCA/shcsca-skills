@@ -12,9 +12,9 @@
 | preview.mobile.html | 本地手机宽度预览 |
 | layout-report.json | 关卡结果、图数、GIF、混排与就绪状态 |
 
-新稿在文章和素材清单同步 `pipeline_version="2.3.1"`，可照[新版输入片段](../../references/v2.3.1-upgrade.md#输入示例)准备字段。
+新稿在文章和素材清单同步 `pipeline_version="2.3.3"`，详见[V2.3.3 升级说明](../../references/v2.3.3-upgrade.md)。
 
-文字卡最多占正文图的50%，每篇至少1张GIF，按独立动态内容决定是否增加。固定尾区必需字段为 engagement_question 和 lead_magnet_keyword。follow_prompt 按实际资料交付方式填写，具体要求见[排版规范](SKILL.md)。
+文字卡最多占正文图的 50%。V2.3.3 新稿每篇至少 2 张正文 GIF，逐张记录手机完整播放。固定尾区每篇填写 engagement_question，深度头条另填 lead_magnet_keyword，无配套资料的快评可留空。follow_prompt 按实际资料交付方式填写，具体要求见[排版规范](SKILL.md)。
 
 ## 本地验证
 

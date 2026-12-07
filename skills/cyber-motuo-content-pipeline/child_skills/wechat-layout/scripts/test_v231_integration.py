@@ -136,6 +136,22 @@ class V231IntegrationTests(unittest.TestCase):
             self.assertTrue(any("requires --article" in error for error in errors))
 
 
+    def test_v231_chapter_renders_two_line_brand_heading(self):
+        article, manifest = self.inputs()
+        article["format_policy"] = {"allow_structural_headings": True, "heading_exception_reason": "V2.3.1 叙事标题"}
+        article["body"].insert(0, {"block_id": "ch01", "kind": "chapter", "text": "冷静避坑 / 上手前先看清限制"})
+        article["word_count_cn"] += len("冷静避坑/上手前先看清限制")
+        manifest["word_count_cn"] = article["word_count_cn"]
+        manifest["format_policy"] = article["format_policy"]
+        manifest["blocks"].insert(0, {"block_id": "ch01", "kind": "chapter", "anchor_text": "冷静避坑"})
+        with TemporaryDirectory() as directory:
+            manifest["_manifest_dir"] = directory
+            body, _, report = render_article(article, manifest, Path(directory), "production")
+            self.assertIn("#B8864B", body)
+            self.assertIn("#1E5646", body)
+            self.assertIn("<br />", body)
+            self.assertTrue(report["no_body_captions_verified"])
+
+
 if __name__ == "__main__":
     unittest.main()
-

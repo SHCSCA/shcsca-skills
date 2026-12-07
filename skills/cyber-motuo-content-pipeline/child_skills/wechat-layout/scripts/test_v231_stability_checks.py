@@ -7,6 +7,7 @@ from v231_stability_checks import (
     CORRECT_BRAND,
     WRONG_BRAND_TYPO,
     validate_brand_name,
+    validate_no_body_captions,
     validate_footer_contract,
     validate_reading_rhythm,
     validate_visual_mix,
@@ -69,6 +70,13 @@ class TestV231StabilityChecks(unittest.TestCase):
     def test_brand_name_guard(self) -> None:
         self.assertEqual(validate_brand_name(f"欢迎关注{CORRECT_BRAND}"), [])
         self.assertEqual(len(validate_brand_name(f"欢迎关注{WRONG_BRAND_TYPO}")), 1)
+
+
+    def test_no_body_captions_blocks_gray_caption(self) -> None:
+        bad = '<section data-asset-id="A01"><img src="a.png" alt="a" /><p style="color:#888;">灰色图注</p></section>'
+        good = '<section data-asset-id="A01"><img src="a.png" alt="a" /></section>'
+        self.assertTrue(any("A01" in e for e in validate_no_body_captions(bad)))
+        self.assertEqual(validate_no_body_captions(good), [])
 
 
 if __name__ == "__main__":

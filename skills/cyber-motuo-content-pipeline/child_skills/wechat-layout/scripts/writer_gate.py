@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from urllib.parse import parse_qsl, urlsplit
-from v231_runtime import BODY_KINDS, enabled, check_input
+import v231_runtime
 
 REQUIRED_FILES = {
     "skills/khazix-writer/SKILL.md",
@@ -73,7 +73,7 @@ def is_gif_resource(asset):
 def countable_body_assets(manifest):
     return [
         asset for asset in manifest.get("assets", [])
-        if asset.get("kind") in BODY_KINDS
+        if asset.get("kind") in ("image", "chart", "gif", "text_card", "photo", "screenshot", "data_chart")
         and asset.get("embed_in_body") is not False
         and asset.get("is_placeholder") is not True
         and (has_text(asset.get("file")) or has_text(asset.get("url")))
@@ -120,7 +120,12 @@ def validate_writer_gate(article, manifest=None):
         errors.append("article_archetype must be one of the five Khazix Writer archetypes.")
     errors.extend(check_khazix_l1_rules(article.get("body", [])))
     explicit_tier = "article_tier" in article
+    is_v233 = article.get("pipeline_version") == "2.3.3"
     tier = article.get("article_tier", "legacy_long")
+    if is_v233 and tier not in ("deep_feature", "quick_take"):
+        errors.append("V2.3.3 article_tier must be deep_feature or quick_take.")
+        metrics["writer_gate_passed"] = False
+        return errors, warnings, metrics
     if not isinstance(tier, str) or tier not in TIER_RULES:
         errors.append("article_tier must be deep_feature, quick_take or legacy_long.")
         metrics["writer_gate_passed"] = False
@@ -180,7 +185,8 @@ def validate_writer_gate(article, manifest=None):
         plan = manifest.get("visual_plan", {})
         article_id = article.get("article_id")
         waiver = (
-            not gifs and manifest.get("article_id") == article_id
+            not is_v233
+            and not gifs and manifest.get("article_id") == article_id
             and approved_gif_exception(plan.get("gif_exception"), article_id)
         )
         metrics.update({
@@ -194,21 +200,27 @@ def validate_writer_gate(article, manifest=None):
             errors.append("visual_plan.body_visual_count mismatch.")
         if plan.get("gif_count") != len(gifs):
             errors.append("visual_plan.gif_count mismatch.")
-        if not gifs and not waiver:
+        if not is_v233 and not gifs and not waiver:
             errors.append("Production article requires at least one body GIF or a recorded user-approved pure narrative exception.")
         reason = plan.get("adjustment_reason")
         min_visuals, max_visuals = rule.visual_range
         if not min_visuals <= len(body_assets) <= max_visuals and not has_text(reason):
             errors.append(f"Visual count outside {min_visuals}–{max_visuals} requires adjustment_reason.")
         min_gifs, max_gifs = rule.gif_targets
-        if tier == "deep_feature" and article.get("article_archetype") in ("product_experience", "tool_sharing"):
+        if is_v233:
+            min_gifs = max(min_gifs, 2)
+            max_gifs = max(max_gifs, 3 if tier == "deep_feature" else 2)
+        elif tier == "deep_feature" and article.get("article_archetype") in ("product_experience", "tool_sharing"):
             max_gifs = 3
         if gifs and not min_gifs <= len(gifs) <= max_gifs and not has_text(reason):
             errors.append(f"GIF count outside {min_gifs}–{max_gifs} requires adjustment_reason.")
-    if manifest is not None and (enabled(article) or enabled(manifest)):
-        extra_errors, extra_warnings, extra_metrics = check_input(article, manifest)
-        errors.extend(extra_errors)
-        warnings.extend(extra_warnings)
-        metrics.update(extra_metrics)
+    if manifest is not None and (v231_runtime.enabled(article) or v231_runtime.enabled(manifest)):
+        if v231_runtime.enabled(article):
+            v_errs, v_warns, v_metrics = v231_runtime.check_input(article, manifest)
+            errors.extend(v_errs)
+            warnings.extend(v_warns)
+            metrics.update(v_metrics)
+        elif article.get("pipeline_version") != manifest.get("pipeline_version"):
+            errors.append("Manifest pipeline_version does not match article input.")
     metrics["writer_gate_passed"] = not errors
     return errors, warnings, metrics

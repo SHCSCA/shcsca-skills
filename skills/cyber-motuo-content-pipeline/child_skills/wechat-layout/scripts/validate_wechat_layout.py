@@ -3,7 +3,7 @@
 from __future__ import annotations
 import argparse,json,re
 from writer_gate import is_gif_resource, validate_writer_gate
-from v231_runtime import BODY_KINDS, enabled, check_output
+import v231_runtime
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
@@ -28,12 +28,15 @@ def validate(html_path,manifest_path,article_path=None):
     errors=[]; warnings=[]; html_text=html_path.read_text(encoding="utf-8")
     manifest=json.loads(manifest_path.read_text(encoding="utf-8"))
     article=json.loads(article_path.read_text(encoding="utf-8")) if article_path else None
-    if article is None and enabled(manifest):
-        errors.append("V2.3.1 validation requires --article to check its footer and Writer metadata.")
+    if v231_runtime.enabled(manifest) and not article:
+        errors.append("V2.3.1 validation requires --article metadata.")
     if article:
         gate_errors,gate_warnings,gate_metrics=validate_writer_gate(article,manifest)
         errors.extend(gate_errors); warnings.extend(gate_warnings)
         if article.get("production_status")=="demo_fixture": warnings.append("Demo fixture is not production-ready.")
+        if v231_runtime.enabled(article):
+            out_chk = v231_runtime.check_output(html_text, article)
+            errors.extend(out_chk["errors"]); warnings.extend(out_chk["warnings"])
     if re.search(r"\{\{[A-Za-z][A-Za-z0-9_-]*\}\}", html_text): errors.append("HTML contains unresolved template tokens.")
     parser=AuditParser(); parser.feed(html_text)
     blocks=manifest.get("blocks",[]); bids=[b.get("block_id","") for b in blocks]
@@ -62,7 +65,7 @@ def validate(html_path,manifest_path,article_path=None):
         aid=a.get("asset_id","<missing-id>")
         if not a.get("asset_id"): errors.append("Asset missing asset_id."); continue
         kind=a.get("kind")
-        if kind not in BODY_KINDS | {"cover"}: errors.append(f"{aid}: unsupported kind {kind!r}.")
+        if kind not in ("cover","image","gif","chart","text_card","photo","screenshot","data_chart"): errors.append(f"{aid}: unsupported kind {kind!r}.")
         embedded=a.get("embed_in_body",kind!="cover"); placeholder=a.get("is_placeholder") is True
         count=refs.count(aid)
         if embedded and count!=1: errors.append(f"{aid}: expected one HTML reference, found {count}.")
@@ -110,10 +113,6 @@ def validate(html_path,manifest_path,article_path=None):
             try: p=local_path(html_path.parent,src)
             except ValueError as exc: errors.append(str(exc)); p=None
             if p and not p.exists(): errors.append(f"HTML image src missing relative to HTML: {src}")
-    if article and enabled(article):
-        stability = check_output(html_text, article)
-        errors.extend(stability["errors"])
-        warnings.extend(stability["warnings"])
     return errors,warnings
 
 def main():

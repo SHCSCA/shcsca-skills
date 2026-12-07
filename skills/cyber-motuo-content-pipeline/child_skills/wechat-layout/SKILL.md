@@ -1,42 +1,53 @@
 ---
 name: cyber-motuo-wechat-layout
-description: 赛博墨拓09微信公众号图文排版。V2.3.1校验混排、阅读节奏、局限节与固定关注尾区，保留正文、锚点和GIF。
+description: >
+  赛博墨拓09微信公众号图文排版。读取08素材登记表和Khazix Writer正文结构，
+  保留连续叙事与段落节奏，生成微信HTML、移动端预览和排版质检报告。
 ---
 
-# 09 微信图文排版 V2.3.1
+# 09 微信公众号图文排版 V2.3.1
 
-接收已通过 G5 的定稿和 08 实际素材，按稳定段落锚点生成微信 HTML、手机宽度预览、素材清单和校验报告。
+09把已通过G5的长文和08交付的封面、正文图片、GIF、数据图及asset-manifest.json组装成完整微信公众号图文稿。它负责读取Writer加载证明和L1–L4报告、校验block_id/anchor_block_id、按08 manifest放置图片/GIF、保留文章段落节奏、应用手机排版并生成HTML/预览/报告。
 
-## 输入与版本
+09不负责重新选题、研究、改写事实、重新设计08素材、擅自删图或创建公众号草稿。正文默认锁定。
 
-新稿在 article-input.json 和 asset-manifest.json 中同步 `pipeline_version="2.3.1"`。文章保留档位、来源、C/H套系、正文块及 Writer 加载和 L1–L4 记录。加载清单包括 Khazix 三文件与赛博墨拓标杆范例。
+## 与Khazix Writer兼容
 
-深度头条 3,000–4,500 字，快评 1,200–1,800 字，兼容长文 4,000–8,000 字。旧输入的兼容行为由原有测试保留。
+深度头条、快评和兼容长文均保留短段、长短句变化和自然转场。结构性小标题遵循下列例外条件。
 
-## 正文结构与图片
+- 默认不新增章节标题、分节卡片、目录、品牌横条或报告式分割组件。
+- 不把正文自动切成固定长度段落，不合并原作者独立成段的短句。
+- 不重复插入文章标题；微信标题字段与正文分离。
+- 正文自身的编号条目保留为普通正文块，不转成独立大标题。
+- 工具分享、产品体验和方法论稿使用 3–4 个两行叙事 `chapter` 标题。工具分享、产品体验和新品解读稿须有独立局限节。使用 `chapter` 时填写 `format_policy.allow_structural_headings=true` 与 `heading_exception_reason`；渲染器自动按暖砂金短横线＋松烟墨绿两行样式输出。纯故事稿默认不使用 `chapter`。
+- 不因图片排版而改写、删减、调序正文段落。
 
-工具、体验和方法论稿按 V2.3.1 写作模块准备速览与 3–4 个居中两行标题。用 chapter 块记录标题，同时填写 format_policy.allow_structural_headings=true 和对应的 heading_exception_reason。故事和调查稿按悬念决定结构。
+## 输入契约
 
-按 08 清单和 placement.anchor_block_id 嵌图，保留原段落、独立短句和图片次序。正文图支持 text_card、photo、screenshot、data_chart、gif，兼容旧 image、chart。
+正式稿提供 Khazix Writer 三文件及 `cyber-motuo-gold-samples.md` 加载证明、L1–L4 全部通过、文章原型和实际字数；V2.3.3 新稿在正文输入与素材清单同步 `pipeline_version="2.3.3"`，并在正文输入填写 `engagement_question` 和实际可用的关注文案。深度头条填写 `lead_magnet_keyword`，无资料的快评可留空。校验深度头条 3,000–4,500 字、快评 1,200–1,800 字。新稿在正文输入与素材清单同步 `article_tier`、`source_level`、`cover_playbook`、`headline_playbook`，保留原 Writer 和版式字段。
 
-实际正文文字卡占比最多 50%。从已嵌入、已制作的清单核算，封面、占位、装饰和备用静态图另计。每篇正文至少 1 张 GIF，有多个独立动态问题时分别制作，超出建议数量时说明理由。每张 GIF 登记实际文件、帧数、时长、出处、静态备选及播放记录。
+正文block kind：lead、paragraph、short_line、numbered_item、quote、highlight、conclusion。chapter 按上面的稿型规则启用。
 
-单段超过 140 字、相邻正文图之间超过 500 字时报告告警，作者按问题修订。信息卡和数据图把标题与口径放在图内，场景、截图和 GIF 使用就近的浅灰图注。
+## 视觉数量与素材契约
 
-## 固定结尾与信源
+按 08 档位校验实际正文图数。程序从清单中重算 `body_visual_count` 和 `gif_count`，并与 `visual_plan` 核对。V2.3.3 新稿强制至少 2 张实际嵌入的正文 GIF（不支持 0 GIF 豁免），并校验纯文字信息卡 `text_card` ≤ 50%、单段 ≤ 140 字、图间正文 ≤ 500 字、无参考信源块、无图片下灰色图注与固定两段关注尾区。旧版输入保持兼容。封面独立登记并填写 2–8 字 `cover_short_title`。
 
-新稿必须提供非空文本 engagement_question 和 lead_magnet_keyword。渲染器从模板生成 reader-engagement 与 brand-follow-card 两段，成稿缺失 fixed-follow-hook 时校验失败。
+每个正文素材必须包含asset_id、kind、source、reader_question、representation、use_conditions、license_status、acquired_at、status、is_placeholder、alt、story_beat、evidence_role和placement.anchor_block_id。
 
-follow_prompt 填写已确认的关注与资料交付文案。真实资料已备齐、回复通道已确认时才承诺关键词领取。通道尚未配置时采用关注文案或随文资料方式，并在文章记录中交代。
+## 排版参数与阅读节奏
 
-来源 URL、数字口径、素材权利与限制记录在研究记录和清单。正文用自然归因、图内来源和必要的就近说明交代依据，文末直接连接互动与关注卡。
+赛博墨拓默认正文16–17px、行高1.65–1.8、白色背景、深色正文、松烟墨绿重点、少量暖砂金；正文图片与GIF下方一律不渲染灰色图注文字（caption仅留存清单元数据）。保留原文短段落和独立短句，不首行缩进；重点句少量强调，不使用大面积彩色卡片、粗分割线和装饰模块。
 
-## 渲染与校验
+图片按08的story_beat和placement插入，不机械地每隔固定段落插图。连续两张图前说明比较对象，图后解释差异；手机连续约两屏纯文字时检查是否缺少必要证据或动作，但不能为了密度破坏叙事节奏。
 
-运行 render_wechat_article.py，再运行 validate_wechat_layout.py 及 scripts 下全部 test_*.py。V2.3.1 检查器接入 Writer Gate 和 HTML 终稿校验，文字卡超比例按失败处理。
+## 自动渲染与校验
 
-使用[本地验证指南](README.md#本地验证)。demo_fixture 保持 writer_gate_passed=false 和 wechat_ready=false。
+运行render_wechat_article.py生成article.wechat.html、preview.mobile.html、layout-report.json和manifest副本；再运行validate_wechat_layout.py和scripts目录下全部test_*.py。
 
-## 微信端交接
+渲染器保留原有短段和素材锚点。品牌色只用于现有重点句及引用；速览和互动区由作者在定稿中选择。demo_fixture必须标记writer_gate_passed=false、wechat_ready=false。自动检查通过只代表结构、Writer Gate和素材映射通过，不代表微信端验收通过。
 
-另行核对标题与正文分离、段落、图序、图片清晰度及 GIF 完整播放。使用 08 交付的独立横封及方封，在对应列表位置核对短字和主体，按平台实际选图或自动裁切复核。代码检查、本地观察与微信真机分别记录。未验收项目如实标记，交由已获授权的草稿模块处理。
+## 微信端验收与交接
+
+在用户授权的公众号编辑环境中检查标题与正文分离、段落边界、独立短句、图片顺序、图片下方无灰色图注、两段关注尾区、GIF完整播放、图片压缩和手机窄屏效果。V2.3.3 须逐张核对正文 GIF 的手机完整播放记录。未核验的其他微信端项目标记「待微信端验收」。
+
+交付HTML、封面、正文素材、Writer Gate结果、manifest和layout-report给wechat-draft。草稿模块只在用户确认且授权通道可用时保存，不改写正文、不自动发布。

@@ -73,7 +73,11 @@ def validate_footer_contract(html_text: str, meta: Mapping[str, Any]) -> dict[st
         errors.append("Missing required data-component='fixed-follow-hook' footer block.")
     if not str(meta.get("engagement_question", "")).strip():
         errors.append("Missing required `engagement_question` for reader engagement card.")
-    if not str(meta.get("lead_magnet_keyword", "")).strip():
+    quick_take_no_kw = (
+        meta.get("pipeline_version") == "2.3.3"
+        and meta.get("article_tier") == "quick_take"
+    )
+    if not quick_take_no_kw and not str(meta.get("lead_magnet_keyword", "")).strip():
         errors.append("Missing required `lead_magnet_keyword` for fixed follow card.")
     return {"errors": errors, "warnings": []}
 
@@ -106,4 +110,56 @@ def validate_brand_name(text: str) -> list[str]:
     """Guard against accidental brand name typo."""
     if WRONG_BRAND_TYPO in text:
         return [f"Found brand name typo; must use '{CORRECT_BRAND}' consistently."]
+    return []
+
+
+class _AssetCaptionParser(HTMLParser):
+    """Detect any rendered <p> caption nested inside a data-asset-id container."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.asset_depth = 0
+        self.current_asset_id = ""
+        self.in_caption_p = False
+        self.caption_chunks: list[str] = []
+        self.offending_assets: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        attr_map = dict(attrs)
+        if attr_map.get("data-asset-id"):
+            self.asset_depth = 1
+            self.current_asset_id = attr_map["data-asset-id"]
+            return
+        if self.asset_depth > 0:
+            self.asset_depth += 1
+            if tag.lower() == "p":
+                self.in_caption_p = True
+                self.caption_chunks = []
+
+    def handle_data(self, data):
+        if self.in_caption_p:
+            self.caption_chunks.append(data)
+
+    def handle_endtag(self, tag):
+        if self.asset_depth <= 0:
+            return
+        if self.in_caption_p and tag.lower() == "p":
+            if "".join(self.caption_chunks).strip():
+                self.offending_assets.append(self.current_asset_id or "<unknown-asset>")
+            self.in_caption_p = False
+            self.caption_chunks = []
+        self.asset_depth -= 1
+        if self.asset_depth == 0:
+            self.current_asset_id = ""
+
+
+def validate_no_body_captions(html_text: str) -> list[str]:
+    """Ensure no gray caption <p> is rendered underneath body images/GIFs."""
+    parser = _AssetCaptionParser()
+    parser.feed(html_text)
+    if parser.offending_assets:
+        return [
+            "Body image/GIF must not render caption text below the asset (keep caption in manifest metadata only): "
+            + ", ".join(parser.offending_assets)
+        ]
     return []
