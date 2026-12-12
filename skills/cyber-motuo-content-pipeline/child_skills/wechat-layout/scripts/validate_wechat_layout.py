@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse,json,re
 from writer_gate import is_gif_resource, validate_writer_gate
 import v231_runtime
+import media_checks
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
@@ -37,9 +38,17 @@ def validate(html_path,manifest_path,article_path=None):
         if v231_runtime.enabled(article):
             out_chk = v231_runtime.check_output(html_text, article)
             errors.extend(out_chk["errors"]); warnings.extend(out_chk["warnings"])
+    if manifest.get("pipeline_version") == media_checks.VERSION:
+        errors.extend(media_checks.inspect_files(manifest, manifest_path.parent))
     if re.search(r"\{\{[A-Za-z][A-Za-z0-9_-]*\}\}", html_text): errors.append("HTML contains unresolved template tokens.")
     parser=AuditParser(); parser.feed(html_text)
     blocks=manifest.get("blocks",[]); bids=[b.get("block_id","") for b in blocks]
+    if article and article.get("pipeline_version") == media_checks.VERSION:
+        ordered_ids = [b.get("block_id") for b in article.get("body", [])]
+        if parser.blocks != ordered_ids or not all(ordered_ids):
+            errors.append("HTML block order differs from the reviewed article.")
+        if any(not b.get("anchor_text") for b in blocks):
+            errors.append("Missing anchor_text in manifest blocks.")
     dup=[k for k,v in Counter(bids).items() if k and v>1]
     if dup: errors.append("Duplicate manifest block_id(s): "+", ".join(dup))
     for bid in bids:

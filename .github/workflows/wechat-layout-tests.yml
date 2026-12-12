@@ -29,6 +29,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install Pillow for cover and animated GIF validation
+        run: python -m pip install Pillow
+
       - name: Run unit tests (Writer Gate, narrative layout and asset mapping)
         run: |
           python -m unittest discover \

@@ -1,0 +1,13 @@
+interface:
+  display_name: 赛博墨拓 · 信源核验
+  short_description: 为赛博墨拓核对新闻、实测、数据及商业判断，验证标题和封面承诺能否成立。
+  default_prompt: 使用 $cyber-motuo-source-verification 核实本篇的关键数字、产品状态、商业结论和标题承诺。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

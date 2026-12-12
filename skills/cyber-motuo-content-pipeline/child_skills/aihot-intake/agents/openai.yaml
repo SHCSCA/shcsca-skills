@@ -1,0 +1,13 @@
+interface:
+  display_name: 赛博墨拓 · AIHOT 采集
+  short_description: 为赛博墨拓采集实时 AIHOT 资讯，按北京时间筛选、核实路径、去重和记录授权。
+  default_prompt: 使用 $cyber-motuo-aihot-intake 按今日选题需求获取真实 AIHOT 资讯并整理去重结果。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

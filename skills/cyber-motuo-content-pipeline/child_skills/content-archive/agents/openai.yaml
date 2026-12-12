@@ -1,0 +1,13 @@
+interface:
+  display_name: 赛博墨拓 · 腾讯文档归档
+  short_description: 在草稿环节后将本期三篇与研究记录归档到腾讯文档内容资产库，按写入结果回读。
+  default_prompt: 使用 $cyber-motuo-content-archive 整理本期一主两从的归档记录并检查材料完整性。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

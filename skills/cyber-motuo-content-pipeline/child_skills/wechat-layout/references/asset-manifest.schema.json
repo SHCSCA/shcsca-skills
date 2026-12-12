@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Cyber Motuo 08 Asset Manifest V2.3",
+  "title": "Cyber Motuo 08 Asset Manifest V2.4.0",
   "type": "object",
   "required": [
     "article_id",
@@ -252,6 +252,10 @@
           },
           "is_illustration": {
             "type": "boolean"
+          },
+          "square_file": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -406,9 +410,131 @@
         "2.3",
         "2.3.1",
         "2.3.2",
-        "2.3.3"
+        "2.3.3",
+        "2.4.0"
       ],
-      "description": "New articles and manifests use 2.3.3 (compatible with 2.3.2 and 2.3.1). Older inputs remain compatible."
+      "description": "Use 2.4.0 for new manuscripts. Prior versions are for archived input only."
+    },
+    "batch_role": {
+      "enum": [
+        "lead",
+        "support_1",
+        "support_2"
+      ]
+    },
+    "issue_id": {
+      "type": "string",
+      "minLength": 1
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "pipeline_version"
+        ],
+        "properties": {
+          "pipeline_version": {
+            "const": "2.4.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "issue_id",
+          "batch_role",
+          "article_tier",
+          "source_level",
+          "cover_playbook",
+          "headline_playbook"
+        ],
+        "if": {
+          "properties": {
+            "batch_role": {
+              "const": "lead"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "article_tier": {
+              "const": "deep_feature"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "article_tier": {
+              "const": "quick_take"
+            }
+          }
+        },
+        "properties": {
+          "visual_plan": {
+            "properties": {
+              "gif_count": {
+                "minimum": 2
+              }
+            }
+          },
+          "assets": {
+            "contains": {
+              "properties": {
+                "kind": {
+                  "const": "cover"
+                }
+              }
+            },
+            "minContains": 1,
+            "maxContains": 1,
+            "items": {
+              "properties": {
+                "is_placeholder": {
+                  "const": false
+                }
+              },
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "cover"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "file",
+                  "square_file",
+                  "cover_short_title",
+                  "embed_in_body"
+                ],
+                "properties": {
+                  "embed_in_body": {
+                    "const": false
+                  }
+                }
+              },
+              "else": {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "gif"
+                    },
+                    "embed_in_body": {
+                      "const": true
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "file",
+                    "mime_type"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

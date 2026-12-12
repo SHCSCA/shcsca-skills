@@ -1,0 +1,13 @@
+interface:
+  display_name: 赛博墨拓 · 写作适配
+  short_description: 按赛博墨拓公众号口吻将核验过的素材写成一篇深度头条或独立快评，保留段落编号。
+  default_prompt: 使用 $cyber-motuo-writer-adapter 将已核验的选题写成有观点和真实细节的公众号成稿。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

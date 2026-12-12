@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from writer_gate import countable_body_assets, is_gif_resource, validate_writer_gate
 import v231_runtime
+import media_checks
 
 PRODUCTION={"body_font":"16px","body_line":"1.75","body_letter":"0.5px","chapter_font":"19px","ink":"#1E5646","accent":"#B8864B"}
 REFERENCE={"body_font":"15px","body_line":"1.75","body_letter":"1px","chapter_font":"19px","ink":"#FF6827","accent":"#FF6827"}
@@ -49,7 +50,7 @@ def bundle_manifest(manifest, manifest_dir, output_dir):
                 source = local_path(manifest_dir, file)
                 if source.is_file():
                     relative = source.relative_to(manifest_dir)
-                    target = local_path(output_dir, Path("assets") / relative)
+                    target = source if output_dir.resolve() == manifest_dir else local_path(output_dir, Path("assets") / relative)
                     target.parent.mkdir(parents=True, exist_ok=True)
                     if source != target:
                         shutil.copy2(source, target)
@@ -110,6 +111,11 @@ def render_article(article,manifest,output_dir,preset):
     manifest_dir=Path(manifest["_manifest_dir"])
     gate_errors,gate_warnings,gate_metrics=validate_writer_gate(article,manifest)
     if article.get("production_status")!="demo_fixture" and gate_errors: raise ValueError("Writer Gate blocked rendering: "+"; ".join(gate_errors))
+    current = article.get("pipeline_version") == media_checks.VERSION
+    if current and article.get("production_status") != "demo_fixture":
+        asset_errors = media_checks.inspect_files(manifest, manifest_dir)
+        if asset_errors:
+            raise ValueError("Invalid media: " + " | ".join(asset_errors))
     blocks=article.get("body",[]); mblocks=manifest.get("blocks",[])
     article_ids=[b.get("block_id") for b in blocks]; manifest_ids=[b.get("block_id") for b in mblocks]
     if len(article_ids)!=len(set(article_ids)): raise ValueError("Duplicate article block_id")
@@ -155,7 +161,7 @@ def render_article(article,manifest,output_dir,preset):
         for asset in gifs
     )
     gif_ok = (len(gifs) >= 2 and confirmed_gifs == len(gifs)
-              if article.get("pipeline_version") == "2.3.3" else confirmed_gifs > 0)
+              if article.get("pipeline_version") in ("2.3.3", media_checks.VERSION) else confirmed_gifs > 0)
     gif_waived = gate_metrics.get("gif_exception_applied") is True
     real_covers=[a for a in covers if not a.get("is_placeholder")]
     writer_gate_passed=article.get("production_status")!="demo_fixture" and not gate_errors
@@ -164,6 +170,14 @@ def render_article(article,manifest,output_dir,preset):
     preview=f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>*{{box-sizing:border-box}}body{{margin:0;background:#eef0f3;color:#222;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif}}.preview-note{{max-width:677px;margin:0 auto;padding:10px 14px;background:#fff4e8;color:#8a4b16;font-size:12px;line-height:1.6}}.preview-shell{{max-width:677px;min-height:100vh;margin:0 auto;background:#fff;box-shadow:0 0 24px rgba(0,0,0,.06)}}.preview-head{{padding:18px 8px 14px}}.preview-title{{margin:0 0 8px;font-size:22px;line-height:1.45;font-weight:700}}.preview-meta{{margin:0;color:#888;font-size:12px;line-height:1.7}}@media(max-width:480px){{.preview-shell{{width:100%;box-shadow:none}}}}</style></head><body><div class="preview-note">本地移动端排版预览。是否可进入微信草稿箱，以layout-report.json和微信端实测为准。</div><main class="preview-shell"><header class="preview-head"><p class="preview-title">{title}</p><p class="preview-meta">{meta}</p></header><article id="wechat-article" style="padding:0 0 28px;background:#fff;color:#222;font-family:-apple-system-font,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',Arial,sans-serif;">{body}</article></main></body></html>'''
     v231_out = v231_runtime.check_output(body, article) if v231_runtime.enabled(article) else {"errors": [], "warnings": []}
     report={"article_id":article.get("article_id"),"pipeline_version":article.get("pipeline_version","2.3"),"article_title":article.get("title"),"style_preset":preset,"no_body_captions_verified":not v231_out["errors"],"v231_output_errors":v231_out["errors"],"writer_gate_passed":writer_gate_passed,"writer_gate_errors":gate_errors,"writer_gate_warnings":gate_warnings,"writer_gate_metrics":gate_metrics,"local_preview_ready":True,"wechat_ready":bool(ready and not v231_out["errors"]),"wechat_editor_verified":False,"body_block_count":len(blocks),"embedded_asset_count":len(rendered),"cover_asset_ids":[a.get("asset_id") for a in covers],"placeholder_asset_ids":placeholders,"assets_missing_wechat_url":missing_urls,"gif_asset_ids":[a.get("asset_id") for a in gifs],"gif_mobile_playback_confirmed":gif_ok,"rendered_assets":rendered,"warnings":[]}
+    if current:
+        verified = len(real_covers) == 1 and media_checks.cover_verified(real_covers[0])
+        report.update(issue_id=article.get("issue_id"), batch_role=article.get("batch_role"),
+                      dual_cover_mobile_verified=verified,
+                      footer_verified=not v231_out["errors"],
+                      wechat_ready=report["wechat_ready"] and verified)
+        if not verified:
+            report["warnings"].append("双封手机缩略图尚未全部验收。")
     if article.get("production_status")=="demo_fixture": report["warnings"].append("demo_fixture仅用于渲染测试，Writer Gate未通过，不得发布。")
     if placeholders: report["warnings"].append("占位素材尚未替换，不能进入正式草稿。")
     if missing_urls: report["warnings"].append("部分素材只有本地路径，需上传微信或替换为可访问URL。")
@@ -178,7 +192,7 @@ def render_article(article,manifest,output_dir,preset):
 
 def _to_data_uri(path: Path) -> str:
     ext = path.suffix.lower().lstrip(".")
-    mime = "image/gif" if ext == "gif" else ("image/jpeg" if ext in ("jpg", "jpeg") else ("image/svg+xml" if ext == "svg" else "image/png"))
+    mime = "image/webp" if ext == "webp" else "image/gif" if ext == "gif" else ("image/jpeg" if ext in ("jpg", "jpeg") else ("image/svg+xml" if ext == "svg" else "image/png"))
     return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode('ascii')}"
 
 
@@ -249,11 +263,18 @@ def main():
     args=ap.parse_args()
     article=json.loads(args.article.read_text(encoding="utf-8")); manifest=json.loads(args.manifest.read_text(encoding="utf-8"))
     args.out_dir.mkdir(parents=True,exist_ok=True)
+    current = article.get("pipeline_version") == media_checks.VERSION
+    if current and args.preset != "production":
+        ap.error("2.4.0 requires the production style.")
+    # Invalidate an earlier successful run before rewriting files in the same directory.
+    if current:
+        (args.out_dir / "layout-report.json").write_text(
+            json.dumps({"wechat_ready": False, "status": "render_incomplete"}), encoding="utf-8")
     manifest = bundle_manifest(manifest, args.manifest.parent, args.out_dir)
     body,preview,report=render_article(article,manifest,args.out_dir,args.preset)
     (args.out_dir/"article.wechat.html").write_text(body,encoding="utf-8")
     (args.out_dir/"preview.mobile.html").write_text(preview,encoding="utf-8")
-    if args.standalone_preview or article.get("pipeline_version") in ("2.3.2", "2.3.3"):
+    if args.standalone_preview or article.get("pipeline_version") in ("2.3.2", "2.3.3", media_checks.VERSION):
         standalone = build_standalone_preview(preview, manifest, args.out_dir)
         (args.out_dir/"preview.standalone.html").write_text(standalone,encoding="utf-8")
         report["standalone_preview_ready"] = all(
@@ -261,9 +282,22 @@ def main():
         )
         if not report["standalone_preview_ready"]:
             report["warnings"].append("单文件预览仍有未内嵌的图片，需要联网或补充本地素材。")
-    (args.out_dir/"layout-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     manifest.pop("_manifest_dir",None)
     (args.out_dir/"asset-manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
-    print(json.dumps(report,ensure_ascii=False,indent=2)); return 0
+    final_errors = []
+    if current:
+        from validate_wechat_layout import validate
+        article_out = args.out_dir / "article-input.json"
+        if article_out.resolve() != args.article.resolve():
+            article_out.write_text(json.dumps(article, ensure_ascii=False, indent=2), encoding="utf-8")
+        final_errors, warnings = validate(args.out_dir/"article.wechat.html",
+                                          args.out_dir/"asset-manifest.json", article_out)
+        report["validation_errors"] = final_errors
+        report["warnings"].extend(warnings)
+        if final_errors:
+            report.update(wechat_ready=False, local_preview_ready=False)
+    (args.out_dir/"layout-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    print(json.dumps(report,ensure_ascii=False,indent=2))
+    return 1 if final_errors else 0
 
 if __name__=="__main__": raise SystemExit(main())

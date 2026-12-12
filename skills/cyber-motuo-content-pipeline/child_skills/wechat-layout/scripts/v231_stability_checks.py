@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V2.3.1 cross-model stability guardrails for cyber-motuo-content-pipeline.
+"""WeChat cross-model stability guardrails for cyber-motuo-content-pipeline.
 
 Plug into `validate_wechat_layout.py` and `writer_gate.py`:
 1. Visual diversity check (pure text_card <= 50% of countable body assets).
@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from html.parser import HTMLParser
 from typing import Any, Mapping, Sequence
+
+from footer_guard import validate_footer_html
 
 CORRECT_BRAND = "赛博墨拓"
 WRONG_BRAND_TYPO = "赛博墨" + "脱"
@@ -69,12 +71,14 @@ def validate_footer_contract(html_text: str, meta: Mapping[str, Any]) -> dict[st
     sources.feed(html_text)
     if sources.found:
         errors.append("WeChat body HTML must not render a references/sources block (keep sources in article-record only).")
-    if 'data-component="fixed-follow-hook"' not in html_text:
+    if meta.get("pipeline_version"):
+        errors.extend(validate_footer_html(html_text, meta))
+    elif html_text.count('data-component="fixed-follow-hook"') != 1:
         errors.append("Missing required data-component='fixed-follow-hook' footer block.")
     if not str(meta.get("engagement_question", "")).strip():
         errors.append("Missing required `engagement_question` for reader engagement card.")
     quick_take_no_kw = (
-        meta.get("pipeline_version") == "2.3.3"
+        meta.get("pipeline_version") in ("2.3.3", "2.4.0")
         and meta.get("article_tier") == "quick_take"
     )
     if not quick_take_no_kw and not str(meta.get("lead_magnet_keyword", "")).strip():

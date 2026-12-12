@@ -1,0 +1,13 @@
+interface:
+  display_name: 赛博墨拓 · 08 视觉制作
+  short_description: 为赛博墨拓制作冲击力封面、正文图片与动图，检查横方双封和手机效果。
+  default_prompt: 使用 $cyber-motuo-visual-packaging 制作本期三篇的独立双封和按段落混排的图片。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

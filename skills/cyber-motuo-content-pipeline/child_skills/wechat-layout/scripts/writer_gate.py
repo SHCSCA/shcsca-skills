@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass
 from urllib.parse import parse_qsl, urlsplit
 import v231_runtime
+import media_checks
 
 REQUIRED_FILES = {
     "skills/khazix-writer/SKILL.md",
@@ -120,10 +121,15 @@ def validate_writer_gate(article, manifest=None):
         errors.append("article_archetype must be one of the five Khazix Writer archetypes.")
     errors.extend(check_khazix_l1_rules(article.get("body", [])))
     explicit_tier = "article_tier" in article
-    is_v233 = article.get("pipeline_version") == "2.3.3"
+    version = article.get("pipeline_version")
+    modern = version in ("2.3.3", media_checks.VERSION)
+    if version == media_checks.VERSION:
+        errors.extend(media_checks.validate_contract(article, manifest))
+    elif version not in (None, "2.3", "2.3.1", "2.3.2", "2.3.3"):
+        errors.append("Unsupported pipeline_version. Use 2.4.0 for new work.")
     tier = article.get("article_tier", "legacy_long")
-    if is_v233 and tier not in ("deep_feature", "quick_take"):
-        errors.append("V2.3.3 article_tier must be deep_feature or quick_take.")
+    if modern and tier not in ("deep_feature", "quick_take"):
+        errors.append(f"V{version} article_tier must be deep_feature or quick_take.")
         metrics["writer_gate_passed"] = False
         return errors, warnings, metrics
     if not isinstance(tier, str) or tier not in TIER_RULES:
@@ -185,7 +191,7 @@ def validate_writer_gate(article, manifest=None):
         plan = manifest.get("visual_plan", {})
         article_id = article.get("article_id")
         waiver = (
-            not is_v233
+            not modern
             and not gifs and manifest.get("article_id") == article_id
             and approved_gif_exception(plan.get("gif_exception"), article_id)
         )
@@ -200,14 +206,14 @@ def validate_writer_gate(article, manifest=None):
             errors.append("visual_plan.body_visual_count mismatch.")
         if plan.get("gif_count") != len(gifs):
             errors.append("visual_plan.gif_count mismatch.")
-        if not is_v233 and not gifs and not waiver:
+        if not modern and not gifs and not waiver:
             errors.append("Production article requires at least one body GIF or a recorded user-approved pure narrative exception.")
         reason = plan.get("adjustment_reason")
         min_visuals, max_visuals = rule.visual_range
         if not min_visuals <= len(body_assets) <= max_visuals and not has_text(reason):
             errors.append(f"Visual count outside {min_visuals}–{max_visuals} requires adjustment_reason.")
         min_gifs, max_gifs = rule.gif_targets
-        if is_v233:
+        if modern:
             min_gifs = max(min_gifs, 2)
             max_gifs = max(max_gifs, 3 if tier == "deep_feature" else 2)
         elif tier == "deep_feature" and article.get("article_archetype") in ("product_experience", "tool_sharing"):

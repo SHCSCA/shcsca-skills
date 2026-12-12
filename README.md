@@ -14,7 +14,7 @@
 | 商品视觉 | [`amz-create-image`](skills/amz-create-image/README.md) | 给摄影师或美工准备主图、副图、普通 A+ 或高级 A+ 的 Excel 需求稿。 |
 | 市场与选品 | [`amz-market-research-orchestrated`](skills/amz-market-research-orchestrated/README.md) | 评估市场进入、竞品与拓品机会，交付可离线打开的研究报告、Markdown 稿和数据包。 |
 | 功能验证 | [`zach-feature-demand-validator`](skills/zach-feature-demand-validator/README.md) | 用评论、关键词和社区讨论验证某项功能需求，交付证据、判断和 CSV。 |
-| 公众号运营 | [`cyber-motuo-content-pipeline`](skills/cyber-motuo-content-pipeline/README.md) | V2.3.3 深度头条与快评，覆盖一人公司与 AI 实战变现、双封预览、正文动图验收及微信草稿。 |
+| 公众号运营 | [`cyber-motuo-content-pipeline`](skills/cyber-motuo-content-pipeline/README.md) | V2.4.0 一主两从，含商业选题七问、强标题与双封、动图核验、文末去重、一条多图文草稿的三篇回读。 |
 | AI 资讯 | [`aihot`](skills/aihot/SKILL.md) | 通过只读接口查询最新资讯、热点、日报和主题动态。 |
 | 深度研究 | [`hv-analysis`](skills/hv-analysis/SKILL.md) | 纵向追踪演变、横向对比竞品，形成可回查的研究报告。 |
 | 中文长文 | [`khazix-writer`](skills/khazix-writer/SKILL.md) | 按叙事方法完成中文长文，用四层自检校验结构、表达和内容。 |
@@ -35,7 +35,7 @@
 保留整个目录，并告诉我已安装的位置和如何确认加载成功。
 ```
 
-手动安装时，从 [仓库](https://github.com/SHCSCA/shcsca-skills) 下载源码或使用 `git clone https://github.com/SHCSCA/shcsca-skills.git`。例如，把 `skills/amz-ad-architecture/` 整个复制到工具配置的 Skills 目录。公众号主控需要同时保留两项写作与采集依赖，详见 [赛博墨拓安装说明](skills/cyber-motuo-content-pipeline/README.md#安装与依赖)。
+手动安装时，从 [仓库](https://github.com/SHCSCA/shcsca-skills) 下载源码或使用 `git clone https://github.com/SHCSCA/shcsca-skills.git`。例如，把 `skills/amz-ad-architecture/` 整个复制到工具配置的 Skills 目录。公众号主控已内置写作参考，采集另需同级的 `aihot`，详见 [赛博墨拓安装说明](skills/cyber-motuo-content-pipeline/README.md#安装与依赖)。
 
 ## 仓库约定
 
