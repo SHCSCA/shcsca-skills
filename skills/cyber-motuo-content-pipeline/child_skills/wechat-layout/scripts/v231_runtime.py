@@ -14,7 +14,7 @@ from v231_stability_checks import (
 BODY_KINDS = {"image", "chart", "gif", "text_card", "photo", "screenshot", "data_chart"}
 
 
-SUPPORTED_VERSIONS = {"2.3.1", "2.3.2", "2.3.3", "2.4.0"}
+SUPPORTED_VERSIONS = {"2.3.1", "2.3.2", "2.3.3", "2.4.0", "3.0.0"}
 
 
 def enabled(article):
@@ -35,11 +35,11 @@ def check_input(article, manifest):
     warnings = []
     errors.extend(check_footer_input(article, manifest.get("assets", [])))
     version = article.get("pipeline_version")
-    strict = version == "2.4.0"
+    strict = version in ("2.4.0", "3.0.0")
     if manifest.get("pipeline_version") != article.get("pipeline_version"):
         errors.append("Manifest pipeline_version does not match article input.")
     gif_total = sum(1 for asset in assets if asset.get("kind") == "gif")
-    if version in ("2.3.3", "2.4.0"):
+    if version in ("2.3.3", "2.4.0", "3.0.0"):
         if gif_total < 2:
             errors.append(f"V{version} requires at least two body GIFs (no 0-GIF waiver).")
     elif gif_total < 1:
@@ -52,14 +52,14 @@ def check_input(article, manifest):
     ))
     errors.extend(validate_brand_name(text))
     quick_take_optional_kw = (
-        version in ("2.3.3", "2.4.0")
+        version in ("2.3.3", "2.4.0", "3.0.0")
         and article.get("article_tier") == "quick_take"
     )
     eq_val = article.get("engagement_question")
     if not isinstance(eq_val, str) or not eq_val.strip():
         errors.append(f"V{version} requires non-empty engagement_question text.")
     kw_val = article.get("lead_magnet_keyword")
-    if quick_take_optional_kw:
+    if quick_take_optional_kw or version == "3.0.0":
         if kw_val is not None and not isinstance(kw_val, str):
             errors.append("lead_magnet_keyword must be text when provided.")
     else:

@@ -73,7 +73,7 @@ def _metadata_errors(article):
     question = _field(article, "engagement_question")
     title = _field(article, "engagement_title") or DEFAULT_TITLE
     keyword = _field(article, "lead_magnet_keyword")
-    if article.get("pipeline_version") == "2.4.0":
+    if article.get("pipeline_version") in ("2.4.0", "3.0.0"):
         ready = article.get("lead_magnet_ready", False)
         if not isinstance(ready, bool) or (ready and not keyword):
             errors.append("lead_magnet_ready must be boolean and true requires a nonempty lead_magnet_keyword.")
@@ -118,10 +118,10 @@ def render_footer(article):
     source = TEMPLATE.read_text(encoding="utf-8")
     start = source.index('<section data-component="fixed-follow-hook"')
     prompt = _field(article, "follow_prompt") or DEFAULT_PROMPT
-    if article.get("pipeline_version") == "2.4.0" and REWARD.search(_squash(prompt)):
+    if article.get("pipeline_version") in ("2.4.0", "3.0.0") and REWARD.search(_squash(prompt)):
         raise ValueError("Remove manual redemption copy from follow_prompt before rendering.")
     keyword = _field(article, "lead_magnet_keyword")
-    if article.get("pipeline_version") == "2.4.0" and keyword and article.get("lead_magnet_ready") is True:
+    if article.get("pipeline_version") in ("2.4.0", "3.0.0") and keyword and article.get("lead_magnet_ready") is True:
         prompt += f"在公众号后台回复【{keyword}】领取配套资料。"
     values = {
         "ENGAGEMENT_TITLE": _field(article, "engagement_title") or DEFAULT_TITLE,

@@ -1,0 +1,189 @@
+"""Synthetic, private fixtures only. No remote calls and no mutations of existing articles."""
+import contextlib
+from io import StringIO
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import editorial as ed
+
+
+class Case(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        self.title = "给30人排座，AI算对了却把答案抄反了"
+        self.a = dict(pipeline_version="3.0.0", article_id="SIM-A", title=self.title, column=ed.TEST,
+                      format_type="review", evidence_mode="assistant_test", source_level="L1",
+                      body=[{"block_id": "g1", "text": "助手给30人排座，答案正确却抄反了，复查后修复。"}])
+        self.m = dict(cover_short_title="多挪1人", article_title=self.title, column=ed.TEST, format_type="review",
+                      evidence_mode="assistant_test", assets=[
+                          dict(kind="cover", asset_id="c", file="wide.jpg", square_file="sq.jpg", cover_short_title="排错了"),
+                          dict(kind="gif", asset_id="g-a", file="a.gif"),
+                          dict(kind="gif", asset_id="g-b", file="b.gif")])
+        # Codec and dimensions are independently covered by G7; these only exercise digest binding.
+        for name in ("wide.jpg", "sq.jpg", "a.gif", "b.gif", "result.txt"):
+            (self.dir / name).write_bytes(("synthetic-" + name).encode())
+        self.html = self.dir/"article.wechat.html"
+        self.html.write_text("<p>助手给30人排座，答案正确却抄反了，复查后修复。</p>", encoding="utf8")
+        self.r = ed.template(self.a, self.m)
+        self.r.update(
+            headline_options=[self.title, "座位变了", "抄错在哪", "改对了吗", "自己的答案"],
+            blind_reviews=[dict(reviewer="独立模拟评审", audience="开发者", pick=self.title,
+                                expectation="对照原始名单", risk="不能推出整体正确率")],
+            cover_options=["数字对照", "乘客视角", "手持登机牌"], cover_choice="选择登机牌，乘客容易理解",
+            chosen_reason="换座是可复现的冲突", claims=[dict(claim="换座抄反", block_ids=["g1"],
+                                                   evidence=["result.txt"], limit="仅限一次")],
+            experiment=dict(executor="assistant", task="排座", environment="本地演示",
+                            expected="名单一致", observed="两格不同", boundary="自拟任务", artifacts=["result.txt"]),
+            gif_roles={"g-a": {"kind": "failure", "change": "展示错误"},
+                       "g-b": {"kind": "fix", "change": "复查后恢复"}})
+        self.seal()
+
+    def put(self, name, value):
+        (self.dir / name).write_text(json.dumps(value, ensure_ascii=False), encoding="utf8")
+
+    def audit(self, strict=True):
+        self.put("article-input.json", self.a)
+        self.put("asset-manifest.json", self.m)
+        self.put("editorial.json", self.r)
+        return ed.audit(self.dir, strict)
+
+    def seal(self):
+        self.r["approval"] = dict(reviewer="合成样例", title_evidence_checked=True, privacy_checked=True,
+                                  digest=self.audit(False)["digest"])
+
+    def errors(self):
+        return "\n".join(self.audit()["errors"])
+
+    def test_verified(self):
+        self.assertEqual(self.audit()["status"], "pass")
+        self.assertEqual(self.audit(False)["status"], "review")
+
+    def test_false_title(self):
+        self.a["title"] = self.m["article_title"] = "实测零失误，AI第一次交付就全部正确"
+        self.assertIn("全部成功", self.errors())
+        self.assertIn("不匹配", self.errors())
+
+    def test_stale_review(self):
+        self.a["title"] = self.m["article_title"] = self.r["title"] = self.r["headline_options"][0] = "今天这条关于人工智能的新消息值得看看"
+        self.assertIn("旧审核失效", self.errors())
+
+    def test_cover_and_raw_record_content_changes(self):
+        for name in ("sq.jpg", "wide.jpg", "a.gif", "result.txt"):
+            (self.dir/name).write_text("changed", encoding="utf8")
+            self.assertIn("旧审核失效", self.errors())
+            self.seal()
+
+    def test_unknown_claim_numbers(self):
+        self.m["assets"][0]["cover_short_title"] = self.r["short_title"] = "100人"
+        self.seal()
+        self.assertIn("100", self.errors())
+
+    def test_different_actors(self):
+        self.r["experiment"]["executor"] = "author"
+        self.seal()
+        self.assertIn("执行人", self.errors())
+        self.r["experiment"]["executor"] = "assistant"
+        self.a["body"][0]["text"] += "我亲自验证。"
+        self.assertIn("助手实跑", self.errors())
+
+    def test_sources(self):
+        for v in ["../private.txt", "https://aihot.news/items/hello", "https://site.example/a?token=not-a-token",
+                  "not-a-file", ""]:
+            self.r["claims"][0]["evidence"] = [v]
+            self.seal()
+            self.assertIn("主张", self.errors())
+        self.r["claims"][0]["evidence"] = ["https://docs.example.org/project"]
+        self.seal()
+        self.assertEqual("", self.errors())
+
+    def test_record_needed(self):
+        self.a["source_level"] = "L2"
+        self.a["evidence_mode"] = self.m["evidence_mode"] = "public_source"
+        self.seal()
+        self.assertIn("实际运行记录", self.errors())
+
+    def test_independent_gifs(self):
+        self.r["gif_roles"]["g-b"]["change"] = "展示错误"
+        self.seal()
+        self.assertIn("重复", self.errors())
+
+    def test_click_gif(self):
+        self.a["body"].append({"block_id":"g03", "text":"先看网页。点到「乙」，盯住左上角的数字。"})
+        self.seal()
+        self.assertIn("g03", self.errors())
+        self.a["body"][-1]["text"] = "等动图切到「乙」，盯住左上角。"
+        self.seal()
+        self.assertEqual("", self.errors())
+
+    def test_link_must_be_present(self):
+        self.a["body"].append({"block_id":"g03", "text":"请点击这里查看原文。"})
+        self.r["actions"] = [dict(block_id="g03", kind="link", target="https://docs.example.org/demo", checked="人工核对")]
+        self.assertIn("对应链接", self.errors())
+        self.html.write_text('<a href="https://docs.example.org/demo">演示</a>', encoding="utf8")
+        self.seal()
+        self.assertEqual("", self.errors())
+
+    def test_copy_and_reply(self):
+        self.a["body"].append({"block_id":"p2", "text":"可以直接把这段要求发给AI。"})
+        self.assertIn("可复制", self.errors())
+        self.r["actions"] = [dict(block_id="p2", kind="copy", target="请在本地运行页面")]
+        self.html.write_text("<p>请在本地运行页面</p>", encoding="utf8")
+        self.seal()
+        self.assertEqual("", self.errors())
+        self.a["lead_magnet_ready"] = True
+        self.assertIn("领取", self.errors())
+
+    def test_legacy_and_narrative(self):
+        self.a["pipeline_version"] = "2.4.0"
+        self.a["body"].append({"block_id":"p20", "text":"愿意点开这个窗口、再花上十五分钟的人。"})
+        self.r = {}
+        self.assertEqual(self.audit()["status"], "review")
+        self.assertNotIn("p20", str(self.audit()["warnings"]))
+
+    def test_blind(self):
+        card = ed.blind(self.r)
+        self.assertCountEqual(card["options"], self.r["headline_options"])
+        for k in ["title","approval","experiment","chosen_reason"]:
+            self.assertNotIn(k, card)
+
+    def test_no_overwrite(self):
+        self.audit()
+        with contextlib.redirect_stderr(StringIO()):
+            rc = ed.main(["init",str(self.dir),"--out",str(self.dir/"editorial.json")])
+        self.assertEqual(rc,2)
+        self.assertEqual(ed.load(self.dir/"editorial.json"),self.r)
+
+    def test_shortlist(self):
+        group = [dict(id=str(i), event=f"event{i}", question=f"问题{i}", benefit=f"动作{i}", channel="primary",
+                      column=ed.FRONT, hkr=[True, False, True], scores=[5]*6) for i in range(8)]
+        pilot = group[-1]
+        pilot.update(scores=[2]*6, channel="experiment", column=ed.TEST)
+        out = ed.shortlist(group,self.dir)
+        self.assertIn("7", [e["id"] for e in out["research_queue"]])
+        self.assertFalse(out["recommended"])
+        for c in group:
+            c["result"] = dict(finding="本版支持", scores=[3]*6, verified=True, privacy_ok=True,
+                               rights_ok=True, evidence=["https://site.example"])
+        self.assertNotIn("7",[e["id"] for e in ed.shortlist(group,self.dir)["ranking"]])
+        pilot["result"].update(evidence=["result.txt"], executor="assistant", scores=[5]*6)
+        group[1]["event"]=group[0]["event"]
+        out=ed.shortlist(group,self.dir)
+        self.assertEqual([e["id"] for e in out["recommended"]],["7","0","2"])
+        self.assertEqual(out["recommended"][0]["author_bonus"],0)
+        self.put("source.json",group)
+        self.put("bad.json",{"mode":"demo","feedback":["irrelevant"]})
+        with contextlib.redirect_stderr(StringIO()):
+            self.assertEqual(ed.main(["shortlist",str(self.dir/"source.json"),"--feedback",str(self.dir/"bad.json")]),2)
+
+    def test_columns(self):
+        for fmt,col in [("breaking_news",ed.FRONT),("analysis",ed.FRONT),("business",ed.BIZ),
+                        ("review",ed.TEST),("tutorial",ed.TOOLS),("tool",ed.TOOLS)]:
+            self.assertEqual(ed.route({"format_type":fmt})["column"],col)
+        self.assertEqual(ed.route({"format_type":"tutorial","summary":"AI 筛查跨境电商报表"})["column"],ed.STORE)
+
+if __name__ == "__main__":
+    unittest.main()

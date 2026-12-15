@@ -1,0 +1,6 @@
+interface:
+  display_name: "赛博墨拓 · 数据分析"
+  short_description: "读取本号微信导出报表，核对样本与口径，为主控返回分析结论和行动建议。"
+  default_prompt: "使用 $cyber-motuo-analytics 导入赛博墨拓的官方报表，只给出有依据的发现和建议。"
+policy:
+  allow_implicit_invocation: false

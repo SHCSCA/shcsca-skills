@@ -1,10 +1,10 @@
 # shcsca-skills
 
-面向 Amazon 运营、市场调研、微信公众号内容生产和团队协作的 Agent Skills。按任务选择一个入口，再按对应指南准备输入和检查交付物。
+按任务选择入口。每个父 Skill 的指南说明安装、输入和验收方式，内部模块由父 Skill 调度。
 
 [父级 Skills](#父级-skills) · [安装与使用](#安装与使用) · [仓库约定](#仓库约定) · [来源与许可](#来源与许可)
 
-[![微信排版测试](https://github.com/SHCSCA/shcsca-skills/actions/workflows/wechat-layout-tests.yml/badge.svg?branch=master)](https://github.com/SHCSCA/shcsca-skills/actions/workflows/wechat-layout-tests.yml)
+[![赛博墨拓离线测试](https://github.com/SHCSCA/shcsca-skills/actions/workflows/wechat-layout-tests.yml/badge.svg?branch=master)](https://github.com/SHCSCA/shcsca-skills/actions/workflows/wechat-layout-tests.yml)
 
 ## 父级 Skills
 
@@ -14,7 +14,7 @@
 | 商品视觉 | [`amz-create-image`](skills/amz-create-image/README.md) | 给摄影师或美工准备主图、副图、普通 A+ 或高级 A+ 的 Excel 需求稿。 |
 | 市场与选品 | [`amz-market-research-orchestrated`](skills/amz-market-research-orchestrated/README.md) | 评估市场进入、竞品与拓品机会，交付可离线打开的研究报告、Markdown 稿和数据包。 |
 | 功能验证 | [`zach-feature-demand-validator`](skills/zach-feature-demand-validator/README.md) | 用评论、关键词和社区讨论验证某项功能需求，交付证据、判断和 CSV。 |
-| 公众号运营 | [`cyber-motuo-content-pipeline`](skills/cyber-motuo-content-pipeline/README.md) | V2.4.0 一主两从，含商业选题七问、强标题与双封、动图核验、文末去重、一条多图文草稿的三篇回读。 |
+| 公众号运营 | [`cyber-motuo-content-pipeline`](skills/cyber-motuo-content-pipeline/README.md) | V3.0.1 统一调度。制作一主两从、核对标题与实测证据、保存预览草稿、分析微信导出报表。 |
 | AI 资讯 | [`aihot`](skills/aihot/SKILL.md) | 通过只读接口查询最新资讯、热点、日报和主题动态。 |
 | 深度研究 | [`hv-analysis`](skills/hv-analysis/SKILL.md) | 纵向追踪演变、横向对比竞品，形成可回查的研究报告。 |
 | 中文长文 | [`khazix-writer`](skills/khazix-writer/SKILL.md) | 按叙事方法完成中文长文，用四层自检校验结构、表达和内容。 |
@@ -28,14 +28,16 @@
 2. 按 Agent 工具的安装方式复制整个 Skill 目录，保留其中的脚本、模板、参考资料和内部模块。
 3. 确认工具已发现该 Skill，再向它说明对象、目标和期望交付。有外部数据或写入依赖的流程，按对应指南检查连接与授权。
 
-可以直接把这段话发给支持安装 Skills 的 Agent：
+**安装示例**
 
 ```text
-请从 SHCSCA/shcsca-skills 安装 amz-ad-architecture 到当前工作区。
-保留整个目录，并告诉我已安装的位置和如何确认加载成功。
+请从 SHCSCA/shcsca-skills 安装赛博墨拓公众号主控。
+按主控 README 同步配套目录与 Python 依赖，运行离线样例，不连接真实公众号。
 ```
 
-手动安装时，从 [仓库](https://github.com/SHCSCA/shcsca-skills) 下载源码或使用 `git clone https://github.com/SHCSCA/shcsca-skills.git`。例如，把 `skills/amz-ad-architecture/` 整个复制到工具配置的 Skills 目录。公众号主控已内置写作参考，采集另需同级的 `aihot`，详见 [赛博墨拓安装说明](skills/cyber-motuo-content-pipeline/README.md#安装与依赖)。
+手动安装时，从 [仓库](https://github.com/SHCSCA/shcsca-skills) 下载源码或使用 `git clone https://github.com/SHCSCA/shcsca-skills.git`。例如，把 `skills/amz-ad-architecture/` 整个复制到工具配置的 Skills 目录。
+
+**赛博墨拓升级提示**　只需向主控说明目标。安装时请按[安装与依赖](skills/cyber-motuo-content-pipeline/README.md#安装与依赖)保留同级配套目录，使用 AIHOT 渠道时再安装 `aihot`。首次使用可先[离线试跑](skills/cyber-motuo-content-pipeline/README.md#交付与验收)，不需要账号凭据。
 
 ## 仓库约定
 

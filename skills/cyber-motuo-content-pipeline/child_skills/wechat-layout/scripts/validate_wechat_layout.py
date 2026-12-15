@@ -38,12 +38,12 @@ def validate(html_path,manifest_path,article_path=None):
         if v231_runtime.enabled(article):
             out_chk = v231_runtime.check_output(html_text, article)
             errors.extend(out_chk["errors"]); warnings.extend(out_chk["warnings"])
-    if manifest.get("pipeline_version") == media_checks.VERSION:
+    if manifest.get("pipeline_version") in media_checks.CURRENT:
         errors.extend(media_checks.inspect_files(manifest, manifest_path.parent))
     if re.search(r"\{\{[A-Za-z][A-Za-z0-9_-]*\}\}", html_text): errors.append("HTML contains unresolved template tokens.")
     parser=AuditParser(); parser.feed(html_text)
     blocks=manifest.get("blocks",[]); bids=[b.get("block_id","") for b in blocks]
-    if article and article.get("pipeline_version") == media_checks.VERSION:
+    if article and article.get("pipeline_version") in media_checks.CURRENT:
         ordered_ids = [b.get("block_id") for b in article.get("body", [])]
         if parser.blocks != ordered_ids or not all(ordered_ids):
             errors.append("HTML block order differs from the reviewed article.")

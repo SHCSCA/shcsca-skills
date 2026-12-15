@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "赛博墨拓本地复盘刷新结果",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "mode", "data_status", "catalog", "published", "days", "new_rows",
+    "latest_data_date", "latest_publish_date", "feedback", "warnings"
+  ],
+  "properties": {
+    "mode": {"const": "live"},
+    "data_status": {"enum": ["no_data", "daily_only", "article_only", "available"]},
+    "catalog": {"type": "integer", "minimum": 0, "description": "已登记稿件数，不能代表发文数"},
+    "published": {"type": "integer", "minimum": 0, "description": "有效单篇统计记录数，按文章去重"},
+    "days": {"type": "integer", "minimum": 0, "description": "有效账号日报日期数"},
+    "new_rows": {"type": "integer", "minimum": 0, "description": "本次新增的原始统计行数"},
+    "latest_data_date": {"type": ["string", "null"], "format": "date", "description": "有据可查的最新统计日期，不取文件时间或发布日期"},
+    "latest_publish_date": {"type": ["string", "null"], "format": "date"},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "feedback": {"type": "array", "items": {"type": "string"}}
+  }
+}

@@ -1,7 +1,7 @@
 interface:
-  display_name: 赛博墨拓 · 公众号主控
-  short_description: 一主两从，含商业七问、冲击力标题与双封、唯一尾区和整期草稿回读。
-  default_prompt: 使用 $cyber-motuo-content-pipeline 制作今天的一主两从，交付三篇独立预览和验收记录。
+  display_name: "赛博墨拓 · 总控"
+  short_description: "统一安排公众号的选题、三篇制作、局部改稿、预览草稿和真实数据复盘。"
+  default_prompt: "使用 $cyber-motuo-content-pipeline 按我的目标安排任务，只调用需要的模块。"
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

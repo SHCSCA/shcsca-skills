@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from urllib.parse import parse_qsl, urlsplit
 import v231_runtime
 import media_checks
+from format_rules import check_format, FORMATS
 
 REQUIRED_FILES = {
     "skills/khazix-writer/SKILL.md",
@@ -122,11 +123,11 @@ def validate_writer_gate(article, manifest=None):
     errors.extend(check_khazix_l1_rules(article.get("body", [])))
     explicit_tier = "article_tier" in article
     version = article.get("pipeline_version")
-    modern = version in ("2.3.3", media_checks.VERSION)
-    if version == media_checks.VERSION:
+    modern = version in ("2.3.3", *media_checks.CURRENT)
+    if version in media_checks.CURRENT:
         errors.extend(media_checks.validate_contract(article, manifest))
     elif version not in (None, "2.3", "2.3.1", "2.3.2", "2.3.3"):
-        errors.append("Unsupported pipeline_version. Use 2.4.0 for new work.")
+        errors.append("Unsupported pipeline_version. Use 3.0.0 for new work.")
     tier = article.get("article_tier", "legacy_long")
     if modern and tier not in ("deep_feature", "quick_take"):
         errors.append(f"V{version} article_tier must be deep_feature or quick_take.")
@@ -138,6 +139,13 @@ def validate_writer_gate(article, manifest=None):
         return errors, warnings, metrics
     metrics["article_tier"] = tier
     rule = TIER_RULES[tier]
+    v3 = version == media_checks.VERSION
+    if v3:
+        errors.extend(check_format(article, manifest))
+        fmt = article.get("format_type")
+        if isinstance(fmt, str) and fmt in FORMATS:
+            rule = TierRule(*FORMATS[fmt], (2, 3))
+            metrics.update(format_type=fmt, column=article.get("column"), evidence_mode=article.get("evidence_mode"))
     for key, values in (
         ("source_level", {"L1", "L2"}),
         ("cover_playbook", COVER_PLAYBOOKS),
@@ -158,9 +166,14 @@ def validate_writer_gate(article, manifest=None):
         and has_text(exception.get("reason"))
     )
     min_words, max_words = rule.word_range
+    if v3 and not min_words <= actual <= max_words:
+        policy = article.get("format_policy")
+        if isinstance(policy, dict) and has_text(policy.get("length_reason")) and actual > 0:
+            warnings.append(f"Length exception: {actual}, {policy['length_reason']}")
+            approved_short = True
     if not min_words <= actual <= max_words and not approved_short:
-        errors.append(f"{tier} body must be {min_words}–{max_words} characters; measured {actual}.")
-    policy = article.get("format_policy", {})
+        errors.append(f"{article.get('format_type') if v3 else tier} body must be {min_words}–{max_words} characters; measured {actual}.")
+    policy = article.get("format_policy") if isinstance(article.get("format_policy"), dict) else {}
     chapters = [b.get("block_id") for b in article.get("body", []) if b.get("kind") == "chapter"]
     if chapters and policy.get("allow_structural_headings") is not True:
         errors.append("Structural chapter headings are disabled by default: " + ", ".join(chapters))

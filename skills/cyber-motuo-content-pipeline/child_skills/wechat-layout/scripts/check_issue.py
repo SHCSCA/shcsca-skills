@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
 from footer_guard import validate_footer_html
-from media_checks import ROLE_TIERS, VERSION
+from media_checks import ROLE_TIERS, VERSION, CURRENT
 from render_wechat_article import local_path, render_article
 from validate_wechat_layout import validate
 
@@ -72,7 +72,9 @@ def prepare_article(folder, role, tier, out_dir):
     html = folder / "article.wechat.html"
     article, manifest, report = load(art), load(man), load(folder / "layout-report.json")
     ids = dict(issue_id=required(article, "issue_id"), article_id=required(article, "article_id"),
-               batch_role=role, article_tier=tier, pipeline_version=VERSION)
+               batch_role=role, article_tier=tier, pipeline_version=article.get("pipeline_version"))
+    if ids["pipeline_version"] not in CURRENT:
+        raise ValueError("不支持该版本")
     if any(obj.get(k) != value for obj in (article, manifest) for k, value in ids.items()):
         raise ValueError("稿型、版本、顺序或清单标识不符")
     title = required(article, "title")
@@ -121,6 +123,8 @@ def prepare_issue(folders, out_dir):
             articles.append(prepare_article(folder, role, tier, out_dir))
         except ValueError as error:
             raise ValueError(f"{role} 校验失败，{error}") from error
+    if len({a["pipeline_version"] for a in articles}) != 1:
+        raise ValueError("不可混用批次版本")
     if len({a["issue_id"] for a in articles}) != 1:
         raise ValueError("稿件不属于同一批")
     for key in ("article_id", "title", "cover_url", "file_sha256", "square_file_sha256", "thumb_media_id"):
@@ -148,7 +152,7 @@ def prepare_issue(folders, out_dir):
     # Exclude delivery path names so the same issue stays identifiable in another folder.
     payload = [{k: v for k, v in a.items() if k not in ("file", "square_file")} for a in articles]
     fingerprint = digest(json.dumps(payload, ensure_ascii=False, sort_keys=True).encode())
-    return dict(issue_id=articles[0]["issue_id"], pipeline_version=VERSION, fingerprint=fingerprint,
+    return dict(issue_id=articles[0]["issue_id"], pipeline_version=articles[0]["pipeline_version"], fingerprint=fingerprint,
                 status="ready_for_draft", articles=articles)
 
 

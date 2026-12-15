@@ -10,14 +10,14 @@
 
 | 父 Skill | 维护时优先核对 |
 | --- | --- |
-| [赛博墨拓公众号内容生产](skills/cyber-motuo-content-pipeline/README.md) | 按正文与素材清单校验实际图数、GIF 或当篇获批豁免。保留 Khazix 加载证明、四层质检和微信端验收。保存草稿须获用户明确确认，发布由人工完成。 |
+| [赛博墨拓公众号主控](skills/cyber-motuo-content-pipeline/README.md) | 检查三目录联动、五个正式合集、标题证据、每篇双封与至少 2 张正文 GIF、唯一尾区及同一草稿的回读。写入须有授权，公开发表由用户决定。 |
 | [Amazon 市场调研](skills/amz-market-research-orchestrated/README.md) | 主控统一调度。客户版按唯一清洗数据包和对应模板生成。完整交付与诊断交付使用不同验收状态。 |
 | [Amazon 广告架构](skills/amz-ad-architecture/SKILL.md) | 七张基础工作表的功能、CPC 与成本口径、总预算及来源公式。 |
 | [Amazon 商品视觉需求稿](skills/amz-create-image/README.md) | 主图副图和 A+ 两阶段工作表、参考图可用性及高级 A+ 轮播布局。 |
 
 ## 验证
 
-- 公众号改动按[父 Skill 的本地验证入口](skills/cyber-motuo-content-pipeline/README.md#交付与验收)运行测试和示例渲染。示例保持 `writer_gate_passed=false` 与 `wechat_ready=false`。
+- 公众号改动按[父 Skill 的本地验证入口](skills/cyber-motuo-content-pipeline/README.md#交付与验收)运行四组离线测试和两个示例。旧版演示保持 `writer_gate_passed=false` 与 `wechat_ready=false`。V3 合成三篇保留 `TEST_ONLY` 标记，必须拒绝线上交付和正式数据登记。
 - 市场调研改动按[父 Skill 的验证步骤](skills/amz-market-research-orchestrated/README.md#维护与验证)运行相关测试和交付检查。完整交付要求 `overall_pass=true`、`delivery_mode=full_acceptance` 和 `full_acceptance_pass=true`。诊断交付标记 `overall_pass=false`、`delivery_mode=diagnostic_delivery` 和 `full_acceptance_pass=false`。视觉审计可单列远程图片 400/403/404，页面脚本错误、溢出和缺组件仍视为失败。
 - 修改入口或移动文档后，核对父 Skill 目录、相对链接和示例命令。依赖须以实际仓库内容为准。
 

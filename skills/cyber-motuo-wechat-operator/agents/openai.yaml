@@ -1,0 +1,6 @@
+interface:
+  display_name: "赛博墨拓 · 公众号运营"
+  short_description: "核查一主两从，保存预览草稿并逐张验收。"
+  default_prompt: "使用 $cyber-motuo-wechat-operator 检查赛博墨拓三篇的图序、合集建议、草稿和真机验收状态。"
+policy:
+  allow_implicit_invocation: false

@@ -1,4 +1,4 @@
-name: WeChat layout and Writer Gate validation
+name: Cyber Motuo offline validation
 
 on:
   push:
@@ -7,10 +7,14 @@ on:
       - feat/cyber-motuo-wechat-pipeline-v1
     paths:
       - "skills/cyber-motuo-content-pipeline/**"
+      - "skills/cyber-motuo-wechat-operator/**"
+      - "skills/cyber-motuo-analytics/**"
       - ".github/workflows/wechat-layout-tests.yml"
   pull_request:
     paths:
       - "skills/cyber-motuo-content-pipeline/**"
+      - "skills/cyber-motuo-wechat-operator/**"
+      - "skills/cyber-motuo-analytics/**"
       - ".github/workflows/wechat-layout-tests.yml"
   workflow_dispatch:
 
@@ -20,6 +24,10 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -29,16 +37,22 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install Pillow for cover and animated GIF validation
-        run: python -m pip install Pillow
+      - name: Install editorial, draft, and reporting dependencies
+        run: |
+          python -m pip install -r skills/cyber-motuo-content-pipeline/requirements.txt \
+            -r skills/cyber-motuo-wechat-operator/requirements.txt \
+            -r skills/cyber-motuo-analytics/requirements.txt
 
       - name: Run unit tests (Writer Gate, narrative layout and asset mapping)
         run: |
           python -m unittest discover \
             -s skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts \
             -p "test_*.py" -v
+          python -m unittest discover -s skills/cyber-motuo-content-pipeline/scripts -v
+          python -m unittest discover -s skills/cyber-motuo-wechat-operator/tests -v
+          python -m unittest discover -s skills/cyber-motuo-analytics/tests -v
 
-      - name: Render example article
+      - name: Render legacy example article
         run: |
           python skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts/render_wechat_article.py \
             --article skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/examples/article-input.example.json \
@@ -51,3 +65,21 @@ jobs:
             --html output/wechat-demo/preview.mobile.html \
             --manifest output/wechat-demo/asset-manifest.json \
             --article skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/examples/article-input.example.json
+
+      - name: Verify test-only boundaries and three-article handoff
+        run: |
+          python skills/cyber-motuo-content-pipeline/scripts/test_demo_issue.py output/v3-issue
+          python skills/cyber-motuo-content-pipeline/scripts/manager.py preview --run --issue-dir output/v3-issue --out output/v3-review
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          def read(name):
+              return json.loads((Path("output") / name).read_text(encoding="utf-8"))
+          legacy = read("wechat-demo/layout-report.json")
+          assert not legacy["writer_gate_passed"] and not legacy["wechat_ready"]
+          plan = read("v3-review/验收.json")
+          assert plan["test_only"] and not plan["eligible_for_preview_save"] and plan["offline_only"]
+          assert len(plan["editorial"]) == 3 and all(r["status"] == "pass" for r in plan["editorial"])
+          for slot in ("lead", "support_1", "support_2"):
+              assert not read(f"v3-issue/{slot}/layout-report.json")["wechat_ready"]
+          PY

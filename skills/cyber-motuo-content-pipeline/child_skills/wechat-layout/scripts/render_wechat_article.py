@@ -111,7 +111,7 @@ def render_article(article,manifest,output_dir,preset):
     manifest_dir=Path(manifest["_manifest_dir"])
     gate_errors,gate_warnings,gate_metrics=validate_writer_gate(article,manifest)
     if article.get("production_status")!="demo_fixture" and gate_errors: raise ValueError("Writer Gate blocked rendering: "+"; ".join(gate_errors))
-    current = article.get("pipeline_version") == media_checks.VERSION
+    current = article.get("pipeline_version") in media_checks.CURRENT
     if current and article.get("production_status") != "demo_fixture":
         asset_errors = media_checks.inspect_files(manifest, manifest_dir)
         if asset_errors:
@@ -161,7 +161,7 @@ def render_article(article,manifest,output_dir,preset):
         for asset in gifs
     )
     gif_ok = (len(gifs) >= 2 and confirmed_gifs == len(gifs)
-              if article.get("pipeline_version") in ("2.3.3", media_checks.VERSION) else confirmed_gifs > 0)
+              if article.get("pipeline_version") in ("2.3.3", *media_checks.CURRENT) else confirmed_gifs > 0)
     gif_waived = gate_metrics.get("gif_exception_applied") is True
     real_covers=[a for a in covers if not a.get("is_placeholder")]
     writer_gate_passed=article.get("production_status")!="demo_fixture" and not gate_errors
@@ -263,9 +263,9 @@ def main():
     args=ap.parse_args()
     article=json.loads(args.article.read_text(encoding="utf-8")); manifest=json.loads(args.manifest.read_text(encoding="utf-8"))
     args.out_dir.mkdir(parents=True,exist_ok=True)
-    current = article.get("pipeline_version") == media_checks.VERSION
+    current = article.get("pipeline_version") in media_checks.CURRENT
     if current and args.preset != "production":
-        ap.error("2.4.0 requires the production style.")
+        ap.error("Current issues require the production style.")
     # Invalidate an earlier successful run before rewriting files in the same directory.
     if current:
         (args.out_dir / "layout-report.json").write_text(
@@ -274,7 +274,7 @@ def main():
     body,preview,report=render_article(article,manifest,args.out_dir,args.preset)
     (args.out_dir/"article.wechat.html").write_text(body,encoding="utf-8")
     (args.out_dir/"preview.mobile.html").write_text(preview,encoding="utf-8")
-    if args.standalone_preview or article.get("pipeline_version") in ("2.3.2", "2.3.3", media_checks.VERSION):
+    if args.standalone_preview or article.get("pipeline_version") in ("2.3.2", "2.3.3", *media_checks.CURRENT):
         standalone = build_standalone_preview(preview, manifest, args.out_dir)
         (args.out_dir/"preview.standalone.html").write_text(standalone,encoding="utf-8")
         report["standalone_preview_ready"] = all(

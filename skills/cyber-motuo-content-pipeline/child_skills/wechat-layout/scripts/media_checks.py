@@ -1,9 +1,10 @@
-"""Checks for actual local cover and motion files in 2.4.0, shared by render and audit."""
+"""Checks for actual local cover and motion files in 2.4.0, and 3.0, shared by render and audit."""
 from hashlib import sha256
 from pathlib import Path
 from urllib.parse import urlparse
 
-VERSION = "2.4.0"
+from format_rules import VERSION
+CURRENT = ("2.4.0", VERSION)
 ROLE_TIERS = {"lead": "deep_feature", "support_1": "quick_take", "support_2": "quick_take"}
 
 
@@ -15,7 +16,7 @@ def validate_contract(article, manifest):
     errors = []
     for key in ("article_id", "issue_id", "batch_role", "author", "title", "summary"):
         if not text(article.get(key)):
-            errors.append(f"2.4.0 requires {key}.")
+            errors.append(f"Current format requires {key}.")
     role = article.get("batch_role")
     if not text(role) or role not in ROLE_TIERS or ROLE_TIERS[role] != article.get("article_tier"):
         errors.append("batch_role must be lead/deep_feature or support_1 or support_2/quick_take.")
@@ -61,7 +62,7 @@ def inspect_files(manifest, root):
     try:
         from PIL import Image, ImageOps
     except ImportError:
-        return ["Install Pillow to verify 2.4.0 covers and animated GIFs."]
+        return ["Install Pillow to verify article covers and animated GIFs."]
     root = Path(root).resolve()
     errors, gifs, urls = [], set(), set()
     for asset in manifest.get("assets", []):

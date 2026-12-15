@@ -81,7 +81,7 @@ def validate_footer_contract(html_text: str, meta: Mapping[str, Any]) -> dict[st
         meta.get("pipeline_version") in ("2.3.3", "2.4.0")
         and meta.get("article_tier") == "quick_take"
     )
-    if not quick_take_no_kw and not str(meta.get("lead_magnet_keyword", "")).strip():
+    if meta.get("pipeline_version") != "3.0.0" and not quick_take_no_kw and not str(meta.get("lead_magnet_keyword", "")).strip():
         errors.append("Missing required `lead_magnet_keyword` for fixed follow card.")
     return {"errors": errors, "warnings": []}
 

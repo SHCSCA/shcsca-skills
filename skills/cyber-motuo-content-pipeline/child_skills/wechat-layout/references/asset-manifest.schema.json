@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Cyber Motuo 08 Asset Manifest V2.4.0",
+  "title": "Cyber Motuo 08 Asset Manifest V3.0.0",
   "type": "object",
   "required": [
     "article_id",
@@ -411,9 +411,10 @@
         "2.3.1",
         "2.3.2",
         "2.3.3",
-        "2.4.0"
+        "2.4.0",
+        "3.0.0"
       ],
-      "description": "Use 2.4.0 for new manuscripts. Prior versions are for archived input only."
+      "description": "3.0.0 for new articles. Prior versions remain readable."
     },
     "batch_role": {
       "enum": [
@@ -425,6 +426,37 @@
     "issue_id": {
       "type": "string",
       "minLength": 1
+    },
+    "format_type": {
+      "type": "string",
+      "enum": [
+        "breaking_news",
+        "launch",
+        "analysis",
+        "review",
+        "tutorial",
+        "business",
+        "tool"
+      ]
+    },
+    "column": {
+      "type": "string",
+      "enum": [
+        "AI 前沿解读",
+        "AI 深度实测",
+        "AI 工具与教程",
+        "AI 商业探索",
+        "AI 电商实战"
+      ]
+    },
+    "evidence_mode": {
+      "type": "string",
+      "enum": [
+        "author_test",
+        "assistant_test",
+        "public_source",
+        "mixed"
+      ]
     }
   },
   "allOf": [
@@ -534,6 +566,25 @@
             }
           }
         }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "pipeline_version"
+        ],
+        "properties": {
+          "pipeline_version": {
+            "const": "3.0.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "format_type",
+          "column",
+          "evidence_mode"
+        ]
       }
     }
   ]

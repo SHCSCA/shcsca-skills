@@ -1,59 +1,100 @@
-# 赛博墨拓公众号 V2.4.0
+# 赛博墨拓 · 公众号主控
 
-执行以 [主控](SKILL.md) 为准。日常请求「做今天的一主两从」会自主选题，按深度头条、快评一、快评二的顺序准备同一条多图文。只看选题或单篇改稿时按明确范围执行。真实采集失败就停止，素材不足不拼凑。
+**V3.0.1**　｜　稿件格式 `3.0.0`　｜　一个入口，五个合集，一主两从
 
-[主控执行规范](SKILL.md) · [整期检查与回读](references/issue-contract.md) · [返回仓库](../../README.md#父级-skills)
+从选题、试跑和图文制作到预览草稿与数据复盘，都向 `cyber-motuo-content-pipeline` 说明目标。主控根据任务加载需要的模块。单独改一个标题、回读一条草稿或分析一份报表，都不必重新做整期。
+
+[快速开始](#快速开始) · [安装与依赖](#安装与依赖) · [选题与合集](#选题与合集) · [交付与验收](#交付与验收) · [复盘](#复盘)
 
 ## 快速开始
 
-> 做今天的一主两从。头条深入拆解一个值得试的机会，另两篇各给一个独立判断。先交三篇图文预览和核验记录。
+| 直接告诉主控 | 你会收到 |
+| --- | --- |
+| 今天先给三个选题，等我选完再写 | 候选、可核实的证据、值得试的问题和缺口 |
+| 做今天的一主两从，先给本地预览 | 三篇独立图文、封面、动图、列表预览和逐篇核验结果 |
+| 只换次条一的封面，正文别动 | 目标版位的横方双封，以及其他内容保持原样的检查结果 |
+| 把确认过的三篇存到草稿箱 | 同一期的一条预览草稿、三篇回读结果和手机待验清单 |
+| 分析最近一周，给下一期建议 | 真实数据能支持的发现、样本限制和下一步试验 |
 
-| 顺序 | 稿型 | 正文字数 | 正文图位目标 | 每篇独立多帧 GIF |
-|---|---|---:|---:|---:|
-| 头条 `lead` | 深度稿 | 3,000–4,500 | 10–15 | 至少 2 |
-| 从一 `support_1` | 快评 | 1,200–1,800 | 4–8 | 至少 2 |
-| 从二 `support_2` | 快评 | 1,200–1,800 | 4–8 | 至少 2 |
-
-封面另计。按北京时间设置一个 `issue_id` 和三个不同的 `article_id`。新稿的正文输入与素材清单均填 `pipeline_version="2.4.0"`。可以按要求只改一篇，整期草稿须三篇齐备。
+**保存草稿需要当前账号和相应范围的授权。** 仅要求本地预览时不写入微信。系统不自动公开发布、群发或代签原创声明。
 
 ## 安装与依赖
 
-按[仓库安装步骤](../../README.md#安装与使用)完整保留 `skills/cyber-motuo-content-pipeline/` 与同级的 [aihot](../aihot/SKILL.md)。采集使用 AIHOT 官方只读接口。排版使用 Python 3.10+ 和 Pillow，可在虚拟环境运行 `python3 -m pip install Pillow`。
+将下面三个目录完整复制到同一个 Skills 根目录。保留目录名和相对位置。只有第一项默认参与自动匹配。
 
-写作使用本包固定的[内置写作主文](references/khazix-writer/WRITER.md)、[创作方法](references/khazix-writer/references/content_methodology.md)、[风格示例](references/khazix-writer/references/style_examples.md)和[品牌样稿](child_skills/writer-adapter/references/cyber-motuo-gold-samples.md)。前三份基于[仓库写作参考](https://github.com/SHCSCA/shcsca-skills/tree/87148c15023dba6bbb507cdce12e0f7ba5b932a6/skills/khazix-writer)，来源见[仓库说明](../../README.md#来源与许可)。保留原写作标识与实际读取路径，详见[09 的输入说明](child_skills/wechat-layout/README.md#正文和清单)。
-
-## 工作流与内部模块
-
-以下模块放在本目录的 `child_skills/` 内，由主控按关卡读取和调用。
-
-| 阶段 | 内部模块 | 交接物 |
+| 层级 | 目录与说明 | 职责 |
 | --- | --- | --- |
-| G0–G1 采集与选题 | [AIHOT 采集](child_skills/aihot-intake/MODULE.md)、[一手素材](child_skills/first-party-input/MODULE.md)、[03 选题](child_skills/topic-selection/MODULE.md) | 资讯与证据记录、稿型、原型、封面和标题主备套系 |
-| G2–G3 核验 | [信源核验](child_skills/source-verification/MODULE.md)、[亚马逊隐私](child_skills/amazon-privacy/MODULE.md) | 原始证据、素材权利和适用的脱敏记录 |
-| G4–G5.5 成稿 | [写作适配](child_skills/writer-adapter/MODULE.md)、[编辑质检](child_skills/editorial-qa/MODULE.md)、[标题首屏](child_skills/headline-hook-studio/MODULE.md) | 定稿与四层质检，3 个主力标题和 2 个跨风格备选 |
-| G6–G7 图文制作 | [08 封面与配图](child_skills/visual-packaging/MODULE.md)、[09 微信排版](child_skills/wechat-layout/README.md) | 封面、逐图清单、正文素材、HTML、手机预览和校验报告 |
-| G8–G10 草稿与复盘 | [草稿保存](child_skills/wechat-draft/MODULE.md)、[归档](child_skills/content-archive/MODULE.md)、[数据复盘](child_skills/performance-review/MODULE.md) | 一条草稿内三篇回读、归档核对，发文 48 小时数据及后续选题建议 |
+| 主控 | [cyber-motuo-content-pipeline](SKILL.md) | 规划、选题、原创实验、标题盲读、双封、排版与整期交接 |
+| 主控按需调用 | [cyber-motuo-wechat-operator](../cyber-motuo-wechat-operator/README.md) | 查重、保存与更新同一期草稿、回读、逐项验收 |
+| 主控按需调用 | [cyber-motuo-analytics](../cyber-motuo-analytics/SKILL.md) | 读取微信导出表、保存本地统计、分析并反馈给选题 |
 
-主控直接读取 13 个模块的 `MODULE.md`。原有 `child_skills/*/SKILL.md` 路径保留作导航，避免同一阶段有两套执行规则。升级时完整更新本目录，旧版样例只供复现。
+使用 Python 3.10 或更高版本。**从仓库根目录**安装三份依赖。
+
+```sh
+python -m pip install -r skills/cyber-motuo-content-pipeline/requirements.txt -r skills/cyber-motuo-wechat-operator/requirements.txt -r skills/cyber-motuo-analytics/requirements.txt
+```
+
+- 走 AIHOT 渠道时，另安装同级的 [aihot](https://github.com/SHCSCA/shcsca-skills/tree/master/skills/aihot)。该渠道不可用时，独立原始资料和自制实验仍可参与选题。
+- 写作参考已随包提供，前三份基于[上游写作参考的仓库快照](https://github.com/SHCSCA/shcsca-skills/tree/87148c15023dba6bbb507cdce12e0f7ba5b932a6/skills/khazix-writer)。[品牌样稿](child_skills/writer-adapter/references/cyber-motuo-gold-samples.md)用于核对赛博墨拓的语气和证据边界。
+- 可选的列表截图需要本机 Node、Playwright 和 Chromium。未安装时省略 `--list-image`，仍可生成离线图文。
+- 从旧版升级时，先备份旧目录再整体替换，避免旧子入口残留。数据目录、账号连接配置与草稿私有状态保存在安装目录外。旧稿保留原版，V2.4.0 可以预览与接管回读，重新保存须完成 V3 复核。
+
+## 选题与合集
+
+每篇按读者最想解决的一个问题选主合集。文章位置由证据和阅读价值决定。字数和图位由[七种稿型](references/editorial-v3.md)决定，次条同样可以承载完整测评。
+
+| 读者的问题 | 推荐合集 | 边界 |
+| --- | --- | --- |
+| 这次到底更新了什么？ | **AI 前沿解读** | 标清支持条件和未上线部分 |
+| 真的能做成吗？ | **AI 深度实测** | 有原始输入、执行记录、结果与限制 |
+| 我该怎么做？ | **AI 工具与教程** | 给能复制、能照做的步骤或素材 |
+| 这笔投入值不值？ | **AI 商业探索** | 核对成本、付费证据和经营风险 |
+| 我的店铺该怎么处理？ | **AI 电商实战** | 以店铺任务为主，原始材料先脱敏 |
+
+一个工具经过试跑，仍可因读者主要想复做而归教程。合集建议、声明原创和赞赏设置须按实际后台结果核对。
+
+### 内部流程
+
+1. [多源采集](child_skills/aihot-intake/MODULE.md)与[选题](child_skills/topic-selection/MODULE.md)先找问题。[原创实验室](child_skills/experiment-lab/MODULE.md)先定判据，再试跑。根据验证结果重新比较三个版位。
+2. [核验来源](child_skills/source-verification/MODULE.md)、[隐私检查](child_skills/amazon-privacy/MODULE.md)和[写作](child_skills/writer-adapter/MODULE.md)区分作者亲测、助手实跑与官方资料。证据保留在编辑记录，文末不附信源列表。
+3. [标题盲读](child_skills/headline-hook-studio/MODULE.md)先看候选和缩略图，再核首屏与主张。每篇独立制作[横方双封](child_skills/visual-packaging/MODULE.md)，实际嵌入至少两张展示不同变化的多帧 GIF。
+4. [09 排版](child_skills/wechat-layout/README.md)独自生成每篇唯一的互动与关注。主控复核读者能否真正点击、复制或领取。换标题、正文、证据或图片后，重新核对审核摘要。
 
 ## 交付与验收
 
-- 先看[每日记录](references/daily-run-template.md)中三席分别带来什么新价值。商业题必须有七问记录。标题允许夸张修辞，封面可以放大冲突和尺度，所有具体事实要能核验。
-- 逐个打开三篇的 `preview.standalone.html`。横封与方封独立构图，正文至少两张真实多帧 GIF。每篇结尾只有一次互动和一次品牌关注，确认资料可领时才有一次领取提示。
-- 按[09 运行说明](child_skills/wechat-layout/README.md)检查正式稿。用[整期检查](references/issue-contract.md)生成交接清单并对照真实回读。合刊生成一条多图文，三篇内容各自完整。不得重复贴入页尾。
-- 先处理草稿，再归档。写入需符合授权和可用性条件。无法写入时交本地备份和待办，不宣称外部成功。正式发布由人工执行。
-
-[逐关验收表](references/quality-gates.md) · [配图与标题](references/style-routing-matrix.md) · [单篇记录](references/article-record-template.md) · [数据复盘](references/feedback-loop-rubric.md)
-
-### 本地验证
-
-在本目录运行以下命令。演示数据只做排版检查，应保持 `writer_gate_passed=false` 和 `wechat_ready=false`。真实稿另按[整期检查说明](references/issue-contract.md)核对。
+以下命令从**内容主控目录**运行。先用新的空目录试跑，不需要微信公众号凭据。
 
 ```sh
-L=child_skills/wechat-layout
-python3 -B -m unittest discover -s "$L/scripts" -p 'test_*.py'
-python3 -B "$L/scripts/render_wechat_article.py" --article "$L/examples/article-input.example.json" --manifest "$L/examples/asset-manifest.example.json" --out-dir output/wechat-demo
-python3 -B "$L/scripts/validate_wechat_layout.py" --html output/wechat-demo/preview.mobile.html --manifest output/wechat-demo/asset-manifest.json --article "$L/examples/article-input.example.json"
+python -B scripts/manager.py daily --local
+python -B scripts/test_demo_issue.py new-test-only
+python -B scripts/manager.py preview --run --issue-dir new-test-only --out new-test-preview
 ```
 
-获得本批授权后才可用正式通道准备微信素材、查重和创建草稿。按同一草稿 ID 逐篇回读。微信与腾讯文档分别记录写入状态，正式发布由人工完成。发布满 48 小时后按位置复盘。
+第一行只显示执行计划。后两行产生带 `TEST_ONLY` 标记的三篇模拟稿、可点选的 `今日三篇.html`、预览包与验收记录。重复试跑请换目录。模拟稿不能提交微信或登记为正式统计。
+
+| 检查点 | 通过后能做什么 |
+| --- | --- |
+| 本地预览 | 在同一列表分别打开三篇，核对图序、尾区、动图和需要修订的地方 |
+| 编辑审核 | 三篇通过当前版本的严格检查并取得授权后，可保存一条预览草稿 |
+| 微信回读 | 对照同一草稿标识核对标题、署名、摘要、正文、封面、链接、图序和 GIF 转码 |
+| 真机验收 | 逐张记录封面裁切和 GIF 播放证据。更换素材后对应旧证据失效 |
+
+真实稿件按[调度表](references/coordinator.md)与[编辑记录](references/editorial-v3.md)准备。三篇目录为 `lead`、`support_1`、`support_2`。保留各自的正文、清单、素材、独立审核和预览。遇到人工改稿、标识失效或写入结果不明，按[交接规则](references/issue-contract.md)核查，避免新建重复草稿。
+
+## 复盘
+
+将微信导出的报表放入当前账号的专用数据目录。主控只向用户返回有证据的发现、限制和下一步建议。没有真实报表时照常独立选题；明确要求以历史表现为前提的任务会在材料不足时暂停。
+
+- [导入与去重](../cyber-motuo-analytics/references/import.md)按文章、账号趋势和用户增长分别处理。保留空值，不把多个累计快照相加。
+- [选题反馈](references/feedback-loop-rubric.md)按同专栏、同版位、同统计日龄比较。自然日累计不推算为精确的 48 小时数据。
+
+## 本地回归
+
+从仓库根目录运行以下四组测试。CI 另外渲染旧版示例并验证 V3 模拟稿禁止上线。
+
+```sh
+python -B -m unittest discover -s skills/cyber-motuo-content-pipeline/child_skills/wechat-layout/scripts
+python -B -m unittest discover -s skills/cyber-motuo-content-pipeline/scripts
+python -B -m unittest discover -s skills/cyber-motuo-wechat-operator/tests
+python -B -m unittest discover -s skills/cyber-motuo-analytics/tests
+```

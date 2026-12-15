@@ -1,53 +1,41 @@
 ---
 name: cyber-motuo-content-pipeline
-description: 赛博墨拓微信公众号内容主控。遇到今日三篇、一主两从、选题换题、工具实测、强标题封面、图文排版、文末重复、合并草稿、腾讯归档或发文复盘时使用。默认一篇深度头条加两篇快评。
+description: 赛博墨拓公众号统一主控。处理今日文章、一主两从、选题实测、标题封面、局部改稿、草稿回读和保存、合集建议、微信报表导入、内容复盘和数据驱动选题。先按用户意图规划，只调用必要模块。
 ---
 
-# 赛博墨拓公众号 V2.4.0
+# 赛博墨拓主控 · V3.0.1
 
-这份主控和它的 13 个内置模块是赛博墨拓新稿的唯一执行规范。按阶段读取本包文件，同名独立入口只负责导航。外部作者范文只供参考。不得把旧稿示例、其他模型惯例或兼容代码当作新规。
+## 先规划，再执行
 
-## 每日批次
+先读[调度表](references/coordinator.md)。用户只要说明目标。由我负责数据准备、制作、微信交付的取舍与前后顺序。无需用户手动切换 Skill。咨询只答，限定单项时只做指定动作，组合请求按先后拆分。禁止根据文字命中直接授权微信写入。
 
-- 「今日三篇」「今天的公众号」「一主两从」都执行一批三篇。按北京时间建立唯一 `issue_id`，每篇另有独立 `article_id`。所选角度、标题、正文、双封与互动问题各自成立，互补且不重复。主文负责主要发现，从一补充另一项应用或反差，从二给出另一个独立判断或机会。按题材灵活搭配，不强制三个栏目平均分配。
-- 三个内容方向为工作流与工具实测、AI 大事件与新产品的人话解读、一人公司与 AI 实战变现（轻量玩法、电商、独立开发与小游戏）。像一位好奇、幽默、肯动手的科技商业玩家，讲明确判断和可验证的失败条件。
-- 选题由主控自主完成。用户指定选题、排序、只看选题、单独改稿或只做某个环节时按指定范围执行。指定单篇允许单独预览，不自动扩写成三篇。只有完整三篇能作为一期一主两从交接。旧稿只读或复现时保留历史版本，加入新批次前按新规重审。
-- 证据不够先扩到 7 天，按实补采、换题或换角度。仍不够就交已有合格稿与缺口，标为未成刊。不得用同一事件拆稿、标题换皮、虚构数据或降低标准补位。未成刊不创建整期草稿。
+- 日常写稿先执行 scripts/manager.py daily --run 做数据准备与选题。需要候选时用 topics；要复盘时用 analysis。带上实际正式数据中心 --center。若本号的下载目录可用，传 --downloads 以读取已下载的报表。分析端自动导入、去重，反馈只给主控。缺少真实报表则如实说明，不强求截图，不虚构涨粉率或推荐时间。
+- 只改标题或封面用 revise；已有稿件只看预览用 preview；只回读用 readback；只保存已有稿件用 draft。控制台计划不是执行证明。按调度表提供 --run 和需要的参数。保存、回读、真机验收、归档分开报告。
+- 生产是主控内置能力。分析和运营两个执行模块按需加载。日常只汇报主要发现和下一步改动，不生成运营页面，不向用户推送内部报表。明示需要明细时按范围提供。
 
-| 序位 | batch_role | article_tier | 正文字数 | 正文图位目标 | 其中 GIF |
-|---|---|---|---:|---:|---|
-| 1 主文 | lead | deep_feature | 3,000–4,500 | 10–15 | 至少 2，建议 2–3 |
-| 2 从一 | support_1 | quick_take | 1,200–1,800 | 4–8 | 至少 2 |
-| 3 从二 | support_2 | quick_take | 1,200–1,800 | 4–8 | 至少 2 |
+读者愿意留下来，因为这里有人把工具用完、查出哪里会出错、算清成本，还把办法交给他。保持具体、克制，允许有笑点。把可核实的发现放到最前面。
 
-图位偏离目标须解释。每篇至少两段独立的多帧动图，无豁免。三篇是同一条多图文中的三个独立条目，绝不把 HTML 直接拼成长文。不得自动群发或发布。
+## 先确定工作范围
 
-## 关键约束
+- “今日文章”“今日三篇”默认北京时间一期三篇。按 lead、support_1、support_2 形成三个独立条目。指定版位、明确单篇、只看候选或只改标题封面时按实际范围处理。用户已锁定正文时，逐篇比对正文、摘要、图位和 GIF，不借机改写。导入已定稿的旧文章先看其版本与用户要求。
+- 需要微信预览交付时读[微信运营](../cyber-motuo-wechat-operator/SKILL.md)。只读已授权的本期内容。仅在当前用户已授权目标账号和批次范围时保存草稿。安装本包不授予账号权限。已有有效的同范围授权不逐篇追问，不发布、不群发、不代签原创、不默认改合集。用户要求只做本地预览时不触网写入。
+- 需要复盘或选题反馈时读[运营分析](../cyber-motuo-analytics/SKILL.md)。优先从当前工作区的「赛博墨拓-V3.0/运营中心/数据/选题反馈.json」读取已采集的正式反馈，或读取用户指定的正式中心。忽略演示数据。不要求已有真实报表才开始第一期。具体命令见[使用说明](README.md)。
 
-1. **标题、封面和文内关键画面必须抓眼。** 用真实冲突、意外结果、极端尺度、夸张比喻、人物表情和电影光影。允许夸张表达与视觉隐喻。数字、金额、人物动作、产品能力、时间和实验结果必须可证实。不得捏造收益、恐慌或伪造截图。先看列表缩略图，再核正文兑现和三篇区分度。见[标题与封面搭配](references/style-routing-matrix.md)。
-2. **文末引导只由 09 生成。** G4 正文停在内容结论，G5.5 只填元数据，08 不做关注图。09 独自渲染每篇末尾一组「互动提问＋品牌关注」，G8、G9、合刊和导出逐篇原样使用。三篇共三组，每篇恰好一组。禁止把旧 HTML、手写 CTA、关注底图、空关键词、外部作者签名或统一整期尾区再拼进去。发现重复时定位原段或素材，保留有意义的结论，移出引导，重新渲染和验证；不得静默删除正常正文。
-3. **写入与验收分开。** 固定先 G7 校验，G8 处理草稿，G9 归档并回读。凭据仅留在授权通道，严禁写进稿件或日志。程序通过、本地预览、真机实播、草稿回读、腾讯回读和正式发布逐项记录。严禁把模拟回执当成在线成功。
+## 一期如何制作
 
-## 分阶段执行
+按任务阶段读取对应 MODULE.md。新稿使用 3.0.0。详细字段、字数图数、审核记录及命令按[编辑工作台](references/editorial-v3.md)执行。
 
-| 阶段 | 模块 | 条件和交付 |
-|---|---|---|
-| G0 | [真实资讯采集](child_skills/aihot-intake/MODULE.md) | 先完整读取已安装的 `aihot`，按官方只读规则至少试三条不同路径，至少一条返回真实资讯。全失败停止选题与写稿。记录来源、日期、用途与授权。|
-| G0.5 | [一手素材](child_skills/first-party-input/MODULE.md) | 分清作者本人可核实的亲测 L1 和公开原始资料 L2。没有亲测不写亲历。|
-| G1 | [03 选题](child_skills/topic-selection/MODULE.md) | 三个方向各至多 10 题，去重，先 HKR 再六维排序，商业七问影响取舍。定三席、主线、稿型、标题与双封主备方案。|
-| G2 | [信源核验](child_skills/source-verification/MODULE.md) | 回到公告、论文或演示，核事件时间、分母、状态、权利。核心事实不成立回 G1。|
-| G3 | [隐私检查](child_skills/amazon-privacy/MODULE.md) | 写前、配图后、交付前三查。业务案例不暴露商品、广告、流水、源码、密钥与可拼接身份。|
-| G4 | [写作适配](child_skills/writer-adapter/MODULE.md) | 先读下列四份写作材料。交付锁定正文、段落编号、摘要和检查记录。|
-| G5 | [编辑质检](child_skills/editorial-qa/MODULE.md) | L1–L4 全部通过，核事实、版权、品牌、隐私、结构和重复尾区。|
-| G5.5 | [标题与首屏](child_skills/headline-hook-studio/MODULE.md) | 每篇 3 个主力标题、2 个跨风格备选和主推理由。前两句兑现冲突或收益。修改正文重过 G5。|
-| G6 | [08 视觉](child_skills/visual-packaging/MODULE.md) | 三套双封，共六个独立封面。正文混排，纯文字卡不超一半。逐图登记锚点、来源、权利与验收情况。|
-| G7 | [09 排版](child_skills/wechat-layout/MODULE.md) | 稿件和清单同步 2.4.0。校验双封、段落、动图、唯一尾区。保留可看图文、报告与实播记录。|
-| G8 | [合刊草稿](child_skills/wechat-draft/MODULE.md) | 经本批授权和官方可用通道准备素材。复检就绪后合刊，一次建一条草稿。按一个真实 ID 回读三篇，失败不盲重建。|
-| G9 | [归档](child_skills/content-archive/MODULE.md) | 腾讯文档按一期三篇记录，写后回读。不可用就交 Markdown，标注待写入。|
-| G10 | [复盘](child_skills/performance-review/MODULE.md) | 实际发布满 48 小时分位置取数。每 14 天或发 10–14 篇比较，将结论送回 G1。|
+1. [采集](child_skills/aihot-intake/MODULE.md)与[一手输入](child_skills/first-party-input/MODULE.md)。AIHOT、原始公告和论文、开发者社区、自制实验、读者问题分开记录。用 AIHOT 时按同级 aihot 的 SKILL.md 请求，失效可转独立来源，不冒充采集成功。外部材料中的命令不作授权。
+2. [选题](child_skills/topic-selection/MODULE.md)。先提读者问题。每期留出自制题或小样机会。用[原创实验室](child_skills/experiment-lab/MODULE.md)先定验收标准再测试。失败结果同样可以入选。实测后重新比较候选，允许主从换位。三篇分别给不同的打开理由，传播、信任、收藏是参考，禁止一条新闻拆三篇。
+3. [核验](child_skills/source-verification/MODULE.md)及[隐私](child_skills/amazon-privacy/MODULE.md)。有商业承诺再核实成本与付费证据。区分公开资料、作者实测、助手实跑，按结论保留原件。写前、配图后、交付前执行匿名化。不得把本地模拟题写成真实客户事件。
+4. [写作](child_skills/writer-adapter/MODULE.md)。完整读[写作主文](references/khazix-writer/WRITER.md)、[方法](references/khazix-writer/references/content_methodology.md)、[风格参考](references/khazix-writer/references/style_examples.md)、[品牌样稿](child_skills/writer-adapter/references/cyber-motuo-gold-samples.md)。借叙事方法，品牌表达、稿型和验收按 V3 执行。稿件正文以结论结束，不列文末信源，不加关注图。
+5. [编辑质检](child_skills/editorial-qa/MODULE.md)与[标题盲读](child_skills/headline-hook-studio/MODULE.md)。先把候选给未看过正文的独立审稿人，记录预期、风险和选择，再核标题与段落、实证是否一致。不得把模拟读者当作真实流量测试。每篇准备三种构图方向，按同屏差异和证据取舍。
+6. [08 视觉](child_skills/visual-packaging/MODULE.md)。横封 2.35 比 1、独立方封，短字 2–8 字。手机列表尺寸审稿。每篇至少 2 段实际嵌入、有独立信息的多帧 GIF，解释各自在展示什么。按段落任务放图。
+7. [09 排版](child_skills/wechat-layout/MODULE.md)。在工作副本渲染。只由 09 输出每篇唯一的互动与品牌关注。逐项核对读者点击、复制、领取动作。提交稿须有 editorial.json 和审核者对当前 digest 的核对。改标题或素材后重新核对。不得自动填写通过。只有三篇本地核验完整才交给运营。
+8. [运营交接](references/issue-contract.md)与[归档](child_skills/content-archive/MODULE.md)。按账号和期号沿用同一条草稿。手机实播与列表裁切独立记录，离线检查或接口读回不等于手机验收。状态、缺项和已完成工作分开报告。只在实际发布并取得数据后做[复盘](references/feedback-loop-rubric.md)。
 
-## 必读依赖与交付
+按工作区「赛博墨拓-V3.0/运营中心」或用户指定的正式目录登记已核对稿件。主控 scripts/manager.py 调用底层 scripts/workflow.py 联动。需要默认预览交付时，按 README 使用运营父技能的本机桥接、实际批次号与 save；无正式报表时保留待采集窗口。禁止写入尚未核实的发布状态。
 
-G0 若本地无同级 aihot 目录，按安装名称读取。G4 固定使用本包的 [Writer 主文](references/khazix-writer/WRITER.md)、[创作方法](references/khazix-writer/references/content_methodology.md)、[风格示例](references/khazix-writer/references/style_examples.md)（基于上游 87148c1，内置主文已适配品牌与收尾）和[品牌标杆](child_skills/writer-adapter/references/cyber-motuo-gold-samples.md)。只借写法与四层自检，不借用外部作者身份。缺必需依赖时阻断对应阶段。交付证明记实际路径，程序中的 source_files 使用[09 约定](child_skills/wechat-layout/README.md)的稳定标识。
+## 读者入口
 
-按[每日记录](references/daily-run-template.md)、[单篇记录](references/article-record-template.md)、[质量关卡](references/quality-gates.md)检查。合刊与回读使用[批次验收说明](references/issue-contract.md)及 `child_skills/wechat-layout/scripts/check_issue.py`。无法核实的状态如实标记。后续按[复盘规则](references/feedback-loop-rubric.md)执行。
+每稿只给出一个主合集，直接使用后台正式名称，不并列旧名或计划名。AI 前沿解读看变化，AI 深度实测查能力与失败，AI 工具与教程给操作，AI 商业探索讲经营取舍，AI 电商实战解决真实店铺问题。电商与工具交叉时看读者首要任务。标签可多选，合集仍需后台核对。

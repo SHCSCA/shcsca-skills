@@ -5,7 +5,7 @@ description: >
   制作强视觉封面、正文图片、GIF、图表和asset-manifest，交付09。
 ---
 
-# 08 封面与正文视觉生产 V2.4.0
+# 08 封面与正文视觉生产 V3.0
 
 ## 1. 目标与品牌视觉
 
@@ -26,6 +26,12 @@ description: >
 - 封面与文内首图分别登记。同场景衍生登记复用关系。文内首图尽快亮出有冲击力的结果、操作前后差异或原始证据，后续用关键动作特写、同条件对照、动态图分步推进。避免连续堆文字卡、空泛霓虹背景或与结论无关的装饰图。
 - 尾区完全由 09 生成。08 不创建、复用或嵌入旧版关注图、互动卡、口令图、二维码、推广条或页尾占位。发现已有此类图文时交回相应环节处理。
 
+### 先比较构图，再正式出图
+
+先画三种差异明显的草案，可用文字或小样。比较人物情绪、关键道具、数量冲突等不同视角。选两种最有潜力的做低成本小样，选定构图后再做正式横方双封。方封只保留一件核心物体、情绪或数字，不把横图直接裁方。三种构思和取舍写入编辑记录。
+
+在模拟 320、390 像素窄屏和桌面上看三篇列表。确认第一眼主角、关键短字、长短标题互补、情绪、裁切、整期差异。平台实机效果另以真实记录核对。不要把小样或备用封面计入正文。
+
 ## 2. 与Khazix Writer五种文章原型联动
 
 | 文章原型 | 视觉叙事结构 | 优先素材 |
@@ -36,19 +42,16 @@ description: >
 | 工具分享型 | 痛点→工具→工作流→结果→限制 | 操作步骤、流程图、输入输出、GIF |
 | 方法论分享型 | 观点→方法框架→案例→行动步骤→失败边界 | 原创框架图、步骤图、案例对照、检查表 |
 
-没有用户真实经历时，以可核实的公开演示或第三方测试做公开拆解，正文就近归因，在 `asset-manifest.json` 中明确来源。正文图片下方不渲染灰色图注。不得制作看起来像用户亲测的伪造截图。
+助手实跑注明实际条件与执行者。仅有公开材料时，以可核实的公开演示或第三方测试做公开拆解，正文就近归因，在 `asset-manifest.json` 中明确来源。正文图片下方不渲染灰色图注。不得制作看起来像用户亲测的伪造截图。
 
 ## 3. 正文图片与GIF数量
 
-| 稿型 | 正文视觉位目标 | 其中 GIF |
-|---|---:|---|
-| 深度头条 `deep_feature` | 10–15 个 | 至少 2 张（推荐 2–3 张，不设 0 GIF 豁免） |
-| 快评 `quick_take` | 4–8 个 | 至少 2 张（不设 0 GIF 豁免） |
+按 [七类稿型](../../references/editorial-v3.md)安排正文图位，偏离目标记录 visual_plan.adjustment_reason。嵌入的正文 GIF 计入总数，封面、装饰、占位和备用图单列。
 
-横封与独立方封不计入正文。文内首图独立登记，实际嵌入并承担正文内容的图片按一个位置计入。图数用 `asset-manifest.json` 的实际正文素材核算。占位、未嵌入的静态替代、章节装饰不计。档位图数可按内容调整，在 `visual_plan.adjustment_reason` 说明。
+每张动图写清「改成静态，读者会丢掉哪个变化」。可承担结果、操作、对照、失败、修复、数据六种作用。角色相同但展示不同动作可以共存。没有信息增量先重做，不用调速、重复或微动凑数。
 
 核验每张 GIF 的以下事项。
-- V2.4.0 每篇至少 2 张实际嵌入、内容不同且可完整播放的本地多帧 GIF，计入正文图数，不设豁免。1 主 2 从合计至少 6 张，每篇分别过关，不跨稿抵扣或重复凑数。头条超过 3 张、单篇快评超过 2 张时写入 `visual_plan.adjustment_reason`。
+- V3.0 每篇至少 2 张实际嵌入、内容不同且可完整播放的本地多帧 GIF，计入正文图数，不设豁免。1 主 2 从合计至少 6 张，每篇分别过关，不跨稿抵扣或重复凑数。每篇超过 3 张时写入 `visual_plan.adjustment_reason`。
 - 选择两个不同的变化，例如演示稿先展示输入到输出，再展示调整关键参数后出现的差异。新闻稿可用有依据的时间线和机制对照两段示意动画，不把同一片段调速、裁切后算作两项。
 - 可以使用官方演示/真实录屏GIF，也可以制作原创示意动画。示意动画必须标注“示意动画”，不能充当真实测试证据。
 - 每条正文动图使用 `kind=gif`、`mime_type=image/gif` 与本地 `file`。解码核实多帧且画面确有变化。静态图、重复帧、视频首帧或占位均不计。
@@ -129,7 +132,7 @@ description: >
 逐图登记 asset_id、kind、file、alt、block_id/anchor_text、story_beat、evidence_role、reader_question、representation、source、acquired_at、use_conditions、license_status、is_illustration、dimensions、placement、static_fallback、status、preview_result、is_placeholder、placeholder_note。
 
 在 asset-manifest.json 中记录以下内容。
-- 新稿与正文输入同步 `pipeline_version="2.4.0"`、`issue_id`、`batch_role`、`article_id`、`article_archetype`、`article_tier`、`source_level`、`cover_playbook`、`headline_playbook`。记录 `article_title`、`article_type`。同一日批按 lead、support_1、support_2 排列。
+- 新稿与正文输入同步 `pipeline_version="3.0.0"`、`column`、`format_type`、`evidence_mode`、`issue_id`、`batch_role`、`article_id`、`article_archetype`、`article_tier`、`source_level`、`cover_playbook`、`headline_playbook`。记录 `article_title`、`article_type`。同一日批按 lead、support_1、support_2 排列。
 - writer_skill（name、loaded、source_files）。
 - writer_qa（L1/L2/L3/L4状态、report_ref）。
 - word_count_cn、format_policy、visual_plan、blocks、assets。
