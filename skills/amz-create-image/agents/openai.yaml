@@ -1,13 +1,13 @@
 interface:
-  display_name: Amazon 图片需求稿
-  short_description: 生成美工可执行的 Amazon 主图、副图与高级 A+ 简表
-  default_prompt: Use $amz-create-image to create a concise, designer-ready Amazon image requirements workbook with remote reference-image formulas, preserved template styling, and carousel panels split into separate execution rows.
-  icon_small: assets/icon.svg
-  icon_large: assets/icon.svg
+  display_name: "亚马逊商业视觉策划与审图"
+  short_description: "策划亚马逊主副图和 A+，生成单图参考，独立审核并交付美工简表"
+  default_prompt: "请用 $amz-create-image 根据本款资料判断买家顾虑，规划主副图和 A+，验证关键样稿，审核成图后整理美工图需。"
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
 policy:
   products:
-  - chatgpt
-  - codex
-  - api
-  - atlas
+    - "chatgpt"
+    - "codex"
+    - "api"
+    - "atlas"
   allow_implicit_invocation: true
