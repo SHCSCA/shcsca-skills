@@ -56,7 +56,7 @@ class Routing(unittest.TestCase):
                 for i in range(1,6)),'utf-8-sig')
             path=p/'candidates.json'
             path.write_text(json.dumps([dict(id='a',channel='experiment',column='AI 深度实测',event='模拟事件',
-                                             question='问题',benefit='结果',hkr=[True,True,True],scores=[4]*6)],ensure_ascii=False),'utf8')
+                                             question='问题',benefit='结果',hkr=[True,True,True],scores=[4]*5,reader='店主',why_now='换系统')],ensure_ascii=False),'utf8')
             res=run('topics','--run','--center',p/'center','--downloads',p,'--candidates',path)
             self.assertEqual(res['status'],'shortlisted')
             self.assertEqual(res['analysis']['new_rows'],5)
@@ -65,6 +65,35 @@ class Routing(unittest.TestCase):
             self.assertFalse(res['wechat_write'])
             self.assertEqual(run('analysis','--run','--center',p/'center','--downloads',p)['analysis']['new_rows'],0)
             self.assertFalse(list((p/'center').rglob('*.html')))
+    def test_daily_selection_checks_first_pass_and_dismissals(self):
+        with tempfile.TemporaryDirectory() as td,patch.object(main,"sync",return_value={"usable_for_topics":False}):
+            p=Path(td)
+            c=p/"topics.json"
+            first=p/"snapshot.json"
+            group=[dict(id=str(i),channel="primary",column="AI 前沿解读",event=str(i),reader="同事",
+                        question="少做几步？",benefit=str(i),hkr=[True,True,True],scores=[5]*5,why_now="新规")
+                   for i in range(4)]
+            c.write_text(json.dumps(group),"utf8")
+            args=("daily","--run","--local","--candidates",c)
+            initial=run(*args)
+            self.assertEqual(initial["status"],"need_more_evidence")
+            first.write_text(json.dumps(initial),"utf8")
+            for row in group[:3]:
+                row["result"]=dict(finding="支持部分网点",verified=True,privacy_ok=True,rights_ok=True,
+                                   evidence=["https://docs.example.org"],scores=[3]*5,
+                                   retell="小网点另算",rescore_reason="有覆盖限制",
+                                   blind=dict(reviewer="模拟",pick=True,reason="要报账"))
+            c.write_text(json.dumps(group),"utf8")
+            self.assertEqual(run(*args,"--initial",first)["status"],"need_more_evidence")
+            group[3]["result"]=dict(reject="重复")
+            c.write_text(json.dumps(group),"utf8")
+            self.assertEqual(run(*args)["status"],"need_initial_snapshot")
+            self.assertEqual(run(*args,"--initial",first)["status"],"work_copy_required")
+            with self.assertRaises(ValueError):run("topics","--initial",first)
+            for row in group:
+                row["result"]=dict(blind=dict(reviewer="模拟读者", pick=False, reason="无实际收益"))
+            c.write_text(json.dumps(group),"utf8")
+            self.assertEqual(run(*args,"--initial",first)["status"],"reselect_topics")
     def test_pure_analytics_does_not_touch_operators(self):
         with patch.object(main,'sync',return_value={'usable_for_topics':False}), patch.object(main,'call',side_effect=AssertionError):
             self.assertEqual(run('analysis','--run')['status'],'analyzed')

@@ -19,7 +19,7 @@ FRONT, TEST, TOOLS, BIZ, STORE = COLUMNS = _rules["COLUMNS"]
 MODES, FORMATS = _rules["EVIDENCE"], tuple(_rules["FORMATS"])
 CHANNELS = ("aihot", "primary", "community", "experiment", "feedback")
 GIF_KINDS = ("result", "operation", "comparison", "failure", "fix", "data")
-WEIGHTS = (20, 25, 20, 15, 15, 5)
+WEIGHTS = (15, 30, 15, 30, 10)
 ROLES = ("lead", "support_1", "support_2")
 # Keep false positives visible to a reviewer instead of quietly rewriting the article.
 LINK_ACTION = re.compile(
@@ -115,56 +115,132 @@ def route(article):
     return {"column": column, "reason": labels[column], "evidence_required": column == TEST}
 
 
-def score(values):
-    if len(seq(values)) != 6 or any(type(n) not in (int, float) or not 0 <= n <= 5 for n in values):
-        raise ValueError("scores 依次为新闻、传播、增量、读者、可信度、视觉的六个 0–5 分")
+def score(values, *, timely=True):
+    if len(seq(values)) != len(WEIGHTS) or any(type(n) not in (int, float) or not 0 <= n <= 5 for n in values):
+        raise ValueError("scores 依次为新闻、传播、增量、读者、视觉的五个 0–5 分。可信度须另行核实。")
+    if not timely:
+        values = [0, *values[1:]]
     return round(sum(x*w/5 for x, w in zip(values, WEIGHTS)), 2)
 
 
-def shortlist(candidates, root, feedback=None):
+def topic_cards(candidates):
+    """Give a separate reviewer the reader-facing pitch, without editorial preferences."""
+    if not isinstance(candidates, list):
+        raise ValueError("候选文件应为数组，或含 candidates 数组")
+    cards = [{k: text(obj(c).get(k)) for k in ("id", "question", "benefit")} for c in candidates]
+    if any(not all(c.values()) for c in cards) or len({c["id"] for c in cards}) != len(cards):
+        raise ValueError("盲评需有不重复的 id 及完整的 question、benefit")
+    return {"options": sorted(cards, key=digest),
+            "prompt": "当作你还没关注的公众号。你会打开哪些，跳过哪些？可以全跳过。按 id 写选择和理由，说明怎样的证据才值得继续读。"}
+
+
+def checked_source(url):
+    if not is_public_url(url):
+        return False
+    host = urlsplit(url).hostname.lower().rstrip(".")
+    return host != "aihot.news" and not host.endswith(".aihot.news")
+
+
+def verify_topic(c, result, root):
+    """Return a specific gap instead of silently admitting a high-scoring pitch."""
+    refs = seq(result.get("evidence"))
+    local = [local_digest(root, v) for v in refs if not is_public_url(v)]
+    if any(is_public_url(v) and not checked_source(v) for v in refs):
+        return "聚合页只作线索，须回原文核实"
+    if not (result.get("verified") is True and refs and all(local) and text(result.get("finding"))):
+        return "须核对原始依据与发现"
+    if result.get("privacy_ok") is not True or result.get("rights_ok") is not True:
+        return "待核实隐私和使用权"
+    experiment = c["column"] == TEST or c["channel"] == "experiment"
+    if experiment and not (local and result.get("executor") in ("assistant", "author")):
+        return "缺少独立实测原件或实际执行人"
+    if (experiment or c["column"] == TOOLS) and not text(result.get("ai_extra")):
+        return "请先比较不用 AI 的做法，说明省下的步骤或新发现"
+    if not text(result.get("retell")):
+        return "读完能向同事或朋友转述哪一句？先换角度"
+    if not text(result.get("rescore_reason")) or not seq(result.get("scores")):
+        return "按查证结果独立复评并说明依据，同分也要解释"
+    blind = obj(result.get("blind"))
+    if not (text(blind.get("reviewer")) and text(blind.get("reason")) and type(blind.get("pick")) is bool):
+        return "待独立读者记录打开或跳过的理由"
+    return ""
+
+
+def shortlist(candidates, root, feedback=None, initial=None):
     """Rank research leads separately from evidence-backed stories."""
     if not isinstance(candidates, list):
         raise ValueError("候选文件应为数组，或含 candidates 数组")
-    queue, verified, waiting = [], [], []
-    ids = set()
+    queue, verified, waiting, rejected, warnings = [], [], [], [], []
+    first = {}
+    reviewing = any(obj(obj(c).get("result")) for c in candidates)
     for c in candidates:
         if not isinstance(c, dict) or any(not text(c.get(k)) for k in ("id", "event", "question", "benefit")):
             raise ValueError("候选缺少 id / event / question / benefit")
         key = text(c["id"])
-        if key in ids:
+        if key in first:
             raise ValueError("重复候选 ID " + key)
-        ids.add(key)
+        first[key] = digest({k: v for k, v in c.items() if k != "result"})
         if c.get("channel") not in CHANNELS or c.get("column") not in COLUMNS:
             raise ValueError(key + " 的来源渠道或专栏不在约定范围")
         hkr = c.get("hkr")
         if len(seq(hkr)) != 3 or any(type(x) is not bool for x in hkr):
             raise ValueError(key + " 的 hkr 需分别给出三个布尔值")
-        if sum(hkr) < 2:
-            waiting.append({"id": key, "reason": "读者问题、意外或知识增量不足，换角度"})
-            continue
-        row = {k: c[k] for k in ("id", "event", "question", "benefit", "column", "channel")}
-        row["initial_score"] = score(c.get("scores"))
-        queue.append(row)
+        values = c.get("scores")
         result = obj(c.get("result"))
-        refs = seq(result.get("evidence"))
-        local = [local_digest(root, v) for v in refs if not is_public_url(v)]
-        checked = all(result.get(k) is True for k in ("verified", "privacy_ok", "rights_ok"))
-        need_test = c["column"] == TEST or c["channel"] == "experiment"
-        if not (checked and text(result.get("finding")) and refs and all(local)
-                and (not need_test or (local and result.get("executor") in ("assistant", "author")))):
-            waiting.append({"id": key, "reason": "待原始依据、小样结果、授权或隐私复核"})
+        if len(seq(values)) == 6 or len(seq(result.get("scores"))) == 6:
+            warnings.append(key + " 使用旧版六维分，已保留原记录。请按新版五维分别评估初选与复选，另核可信度。")
+            waiting.append({"id": key, "reason": "旧评分仅供追溯", "legacy_scores": values})
             continue
-        bonus = 5 if result.get("executor") == "author" and local else 0
-        value = score(result.get("scores"))
-        verified.append({**row, "finding": result["finding"], "final_score": value + bonus,
-                         "base_score": value, "author_bonus": bonus})
+        if sum(hkr) < 2 or not hkr[2] or not text(c.get("reader")):
+            rejected.append({"id": key, "reason": "谁会受影响？读者关联或信息、悬念不足，换角度再选"})
+            continue
+        row = {k: c[k] for k in ("event", "question", "benefit", "column", "channel", "reader")}
+        row["id"] = key
+        row["why_now"] = text(c.get("why_now"))
+        if not row["why_now"]:
+            warnings.append(key + " 缺少今天阅读的理由，本轮新闻价值不计分")
+        row["initial_scores"] = values
+        row["initial_score"] = score(values, timely=bool(row["why_now"]))
+        queue.append(row)
+        blind = obj(result.get("blind"))
+        rejected_reason = text(result.get("reject"))
+        if blind.get("pick") is False and text(blind.get("reason")):
+            rejected_reason = "盲评弃选，" + text(blind["reason"])
+        if rejected_reason:
+            rejected.append({"id": key, "reason": rejected_reason})
+            continue
+        gap = verify_topic(c, result, root)
+        if gap:
+            waiting.append({"id": key, "reason": gap})
+            continue
+        value = score(result["scores"], timely=bool(row["why_now"]))
+        if result["scores"] == values:
+            warnings.append(key + " 两轮同分，复核重评理由与新增依据")
+        bonus = 5 if result.get("executor") == "author" and any(not checked_source(v) for v in result["evidence"]) else 0
+        verified.append({**row, "finding": result["finding"], "scores": result["scores"], "final_score": value + bonus,
+                         "base_score": value, "author_bonus": bonus, "rescore_reason": result["rescore_reason"],
+                         "retell": result["retell"], "blind": {k: blind[k] for k in ("reviewer", "pick", "reason")}})
+    if initial is not None:
+        earlier = obj(obj(initial).get("selection", initial))
+        if earlier.get("phase") != "research" or earlier.get("initial_digests") != first:
+            raise ValueError("请核对初选快照。两轮保留同一批候选及原分，只在各项 result 中复评。若换题，另存新一轮。")
+    elif reviewing:
+        warnings.append("没有关联初选快照，本次排名只能参考。用 --initial 初选结果.json 核对是否漏题或改分。")
     queue.sort(key=lambda r: -r["initial_score"])
-    # Never let one score crowd out every proposed original test.
+    # Keep one place for a proposed original test even without finished evidence.
     sample = next((r for r in queue if r["channel"] == "experiment"), None)
     research = queue[:6]
     if sample and sample not in research:
         research = research[:5] + [sample]
     ranked = sorted(verified, key=lambda r: -r["final_score"])
+    if len(research) >= 3 and all(r["initial_scores"][1] == 5 for r in research):
+        warnings.append("初选队列传播项全部满分，比较具体冲突和转述理由，检查评分能否区分选题。")
+    if len(ranked) >= 3 and all(row["scores"][1] == 5 for row in ranked):
+        warnings.append("复选传播项全部满分，用盲评的跳过理由检查重复高估。")
+    waiting_ids = {w["id"] for w in waiting}
+    unexplained = [r["id"] for r in research if r["id"] in waiting_ids]
+    if reviewing and unexplained:
+        warnings.append("首轮仍有候选没有查完或说明取舍，补查或填写 result.reject 后再定稿。")
     picks, events, benefits = [], set(), set()
     for row in ranked:
         event, benefit = normal(row["event"]), normal(row["benefit"])
@@ -175,9 +251,12 @@ def shortlist(candidates, root, feedback=None):
         benefits.add(benefit)
         if len(picks) == 3:
             break
-    return {"candidate_count": len(candidates), "research_queue": research, "ranking": ranked,
-            "recommended": picks, "missing_positions": list(ROLES[len(picks):]), "pending": waiting,
-            "feedback": seq(feedback)[:2], "note": "建议顺序供复核。历史反馈只提问题，不直接加分，未验证的选题不得成刊。"}
+    return {"phase": "review" if reviewing else "research", "initial_digests": first,
+            "initial_checked": initial is not None, "candidate_count": len(candidates),
+            "research_queue": research, "ranking": ranked, "recommended": picks,
+            "missing_positions": list(ROLES[len(picks):]), "pending": waiting,
+            "rejected": rejected, "warnings": warnings, "unresolved": unexplained,
+            "feedback": seq(feedback)[:2], "note": "分数是编辑预估。允许全弃，缺位先补采。历史反馈与模拟盲评都不代表实际点击率。"}
 
 
 class ReaderView(HTMLParser):
@@ -345,6 +424,8 @@ def audit(folder, strict=False):
         if not reviews or not all(all(text(obj(r).get(k)) for k in ("audience", "reviewer", "expectation", "risk"))
                                   and obj(r).get("pick") in choices + ["弃选"] for r in reviews):
             findings.append("至少一次独立盲读，须记录读者、选择、预期与风险")
+        elif all(obj(r).get("pick") == "弃选" for r in reviews):
+            findings.append("标题全被弃选。先改标题或角度再盲读，问题出在主题时重选题。")
         covers = seq(record.get("cover_options"))
         if len(covers) < 3 or not distinct_strings(covers) or not text(record.get("cover_choice")):
             findings.append("记录三个封面构思与最终取舍，方案可用文字或草案")
@@ -361,8 +442,7 @@ def audit(folder, strict=False):
             cited.extend(text(k) for k in block_ids)
             for ref in refs:
                 if is_public_url(ref):
-                    host = urlsplit(ref).hostname.lower()
-                    if host == "aihot.news" or host.endswith(".aihot.news"):
+                    if not checked_source(ref):
                         findings.append(f"主张 {i} 请回到独立原文或本地证据，聚合页只作线索")
                 elif text(ref) and (sha := local_digest(folder, ref)):
                     evidence[ref] = sha
@@ -457,17 +537,21 @@ def check_experiment(a, record, folder, evidence, findings):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("init", "route", "blind", "audit", "shortlist"):
+    for name in ("init", "route", "blind", "audit", "shortlist", "topic-blind"):
         cmd = commands.add_parser(name)
-        cmd.add_argument("path", type=Path, help="文章目录；shortlist 使用候选 JSON 路径")
+        cmd.add_argument("path", type=Path, help="文章目录；shortlist、topic-blind 使用候选 JSON 路径")
         cmd.add_argument("--out", type=Path, help="另存 JSON，不覆盖已存在文件")
         if name == "audit":
             cmd.add_argument("--strict", action="store_true")
         if name == "shortlist":
             cmd.add_argument("--feedback", type=Path)
+            cmd.add_argument("--initial", type=Path, help="原始初选结果，复选时核对候选和初分")
     args = parser.parse_args(argv)
     try:
-        if args.command == "shortlist":
+        if args.command == "topic-blind":
+            data = load(args.path)
+            result = topic_cards(data if isinstance(data, list) else obj(data).get("candidates"))
+        elif args.command == "shortlist":
             data = load(args.path)
             feedback = None
             if args.feedback:
@@ -475,7 +559,8 @@ def main(argv=None):
                 if source.get("mode") != "live":
                     raise ValueError("复盘输入须为 live。演示数据不能参与真实选题。")
                 feedback = [x for x in seq(source.get("feedback")) if text(x)]
-            result = shortlist(data if isinstance(data, list) else obj(data).get("candidates"), args.path.parent, feedback)
+            result = shortlist(data if isinstance(data, list) else obj(data).get("candidates"), args.path.parent, feedback,
+                               load(args.initial) if args.initial else None)
         elif args.command == "audit":
             result = audit(args.path, args.strict)
         elif args.command == "blind":

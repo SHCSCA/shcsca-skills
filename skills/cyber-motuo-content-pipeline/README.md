@@ -1,6 +1,6 @@
 # 赛博墨拓 · 公众号主控
 
-**V3.0.1**　｜　稿件格式 `3.0.0`　｜　一个入口，五个合集，一主两从
+**V3.0.2**　｜　稿件格式 `3.0.0`　｜　一个入口，五个合集，一主两从
 
 从选题、试跑和图文制作到预览草稿与数据复盘，都向 `cyber-motuo-content-pipeline` 说明目标。主控根据任务加载需要的模块。单独改一个标题、回读一条草稿或分析一份报表，都不必重新做整期。
 
@@ -41,6 +41,8 @@ python -m pip install -r skills/cyber-motuo-content-pipeline/requirements.txt -r
 
 ## 选题与合集
 
+**先盲评问题，再盲读标题。** 开写前，先让没看过分数的评审选值得点开的题，也允许全跳过。用核实后的发现重新排序，传播吸引力和读者关联各占 30%，信源、隐私和使用权另行核验。工具还要说明相比直接做多解决了什么。
+
 每篇按读者最想解决的一个问题选主合集。文章位置由证据和阅读价值决定。字数和图位由[七种稿型](references/editorial-v3.md)决定，次条同样可以承载完整测评。
 
 | 读者的问题 | 推荐合集 | 边界 |
@@ -55,7 +57,7 @@ python -m pip install -r skills/cyber-motuo-content-pipeline/requirements.txt -r
 
 ### 内部流程
 
-1. [多源采集](child_skills/aihot-intake/MODULE.md)与[选题](child_skills/topic-selection/MODULE.md)先找问题。[原创实验室](child_skills/experiment-lab/MODULE.md)先定判据，再试跑。根据验证结果重新比较三个版位。
+1. [多源采集](child_skills/aihot-intake/MODULE.md)与[选题](child_skills/topic-selection/MODULE.md)先找问题。[原创实验室](child_skills/experiment-lab/MODULE.md)先定判据，再试跑。按[候选示例](references/editorial-v3.md)保留初选、查证结果、复评分和淘汰理由，再比较三个版位。
 2. [核验来源](child_skills/source-verification/MODULE.md)、[隐私检查](child_skills/amazon-privacy/MODULE.md)和[写作](child_skills/writer-adapter/MODULE.md)区分作者亲测、助手实跑与官方资料。证据保留在编辑记录，文末不附信源列表。
 3. [标题盲读](child_skills/headline-hook-studio/MODULE.md)先看候选和缩略图，再核首屏与主张。每篇独立制作[横方双封](child_skills/visual-packaging/MODULE.md)，实际嵌入至少两张展示不同变化的多帧 GIF。
 4. [09 排版](child_skills/wechat-layout/README.md)独自生成每篇唯一的互动与关注。主控复核读者能否真正点击、复制或领取。换标题、正文、证据或图片后，重新核对审核摘要。

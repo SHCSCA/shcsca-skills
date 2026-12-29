@@ -84,6 +84,8 @@ def dispatch(ns):
         raise ValueError('缺少独立保存指令。')
     if ns.render and task not in ('daily','revise'):
         raise ValueError('只对制作和修订副本重新排版。')
+    if ns.initial and not ns.candidates:
+        raise ValueError('--initial 仅用于核对 --candidates 里的初选记录')
     if ns.candidates and task not in ('topics','daily'):
         raise ValueError('当前任务不进行选题。')
     if task in ('explain','publish') and any([ns.run,ns.with_analysis,ns.issue_dir,ns.files,ns.downloads]):
@@ -111,10 +113,18 @@ def dispatch(ns):
             source=editorial.load(ns.candidates)
             items=source['candidates'] if isinstance(source,dict) else source
             feedback=res['analysis']['advice'] if res['analysis']['usable_for_topics'] else []
-            res['selection']=editorial.shortlist(items,ns.candidates.parent,feedback)
+            res['selection']=editorial.shortlist(items,ns.candidates.parent,feedback,
+                                                 editorial.load(ns.initial) if ns.initial else None)
             res['completed']+=['apply_feedback','shortlist']
-            if res['selection']['missing_positions'] and task=='daily':
+            selection=res['selection']
+            if selection['rejected'] and len(selection['rejected']) == selection['candidate_count']:
+                res['status']='reselect_topics'
+                return res
+            if task=='daily' and (selection['missing_positions'] or selection['unresolved']):
                 res['status']='need_more_evidence'
+                return res
+            if task=='daily' and not selection['initial_checked']:
+                res['status']='need_initial_snapshot'
                 return res
         elif not ns.issue_dir:
             res['status']='ready_for_research'
@@ -164,6 +174,7 @@ def cli(argv=None):
     p.add_argument('--downloads',type=Path)
     p.add_argument('--file',dest='files',action='append',type=Path,default=[])
     p.add_argument('--candidates',type=Path)
+    p.add_argument('--initial',type=Path,help='复选时提供原始初选结果，核对候选和初分')
     p.add_argument('--issue-dir',type=Path)
     p.add_argument('--out',type=Path)
     p.add_argument('--render',action='store_true')

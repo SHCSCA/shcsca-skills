@@ -159,17 +159,19 @@ class Case(unittest.TestCase):
 
     def test_shortlist(self):
         group = [dict(id=str(i), event=f"event{i}", question=f"问题{i}", benefit=f"动作{i}", channel="primary",
-                      column=ed.FRONT, hkr=[True, False, True], scores=[5]*6) for i in range(8)]
+                      column=ed.FRONT, hkr=[True, False, True], reader="核对名单的同事", why_now="新版上线", scores=[5]*5) for i in range(8)]
         pilot = group[-1]
-        pilot.update(scores=[2]*6, channel="experiment", column=ed.TEST)
+        pilot.update(scores=[2]*5, channel="experiment", column=ed.TEST)
         out = ed.shortlist(group,self.dir)
         self.assertIn("7", [e["id"] for e in out["research_queue"]])
         self.assertFalse(out["recommended"])
         for c in group:
-            c["result"] = dict(finding="本版支持", scores=[3]*6, verified=True, privacy_ok=True,
-                               rights_ok=True, evidence=["https://site.example"])
+            c["result"] = dict(finding="本版支持", scores=[3]*5, verified=True, privacy_ok=True,
+                               rights_ok=True, evidence=["https://site.example"], retell="本版可以查重",
+                               rescore_reason="只可查重，不能自动纠错", ai_extra="能跨表查重",
+                               blind=dict(reviewer="模拟", pick=True, reason="经常重复输入"))
         self.assertNotIn("7",[e["id"] for e in ed.shortlist(group,self.dir)["ranking"]])
-        pilot["result"].update(evidence=["result.txt"], executor="assistant", scores=[5]*6)
+        pilot["result"].update(evidence=["result.txt"], executor="assistant", scores=[5]*5)
         group[1]["event"]=group[0]["event"]
         out=ed.shortlist(group,self.dir)
         self.assertEqual([e["id"] for e in out["recommended"]],["7","0","2"])
@@ -178,6 +180,85 @@ class Case(unittest.TestCase):
         self.put("bad.json",{"mode":"demo","feedback":["irrelevant"]})
         with contextlib.redirect_stderr(StringIO()):
             self.assertEqual(ed.main(["shortlist",str(self.dir/"source.json"),"--feedback",str(self.dir/"bad.json")]),2)
+
+    def candidate(self, **kwargs):
+        row = dict(id="a", channel="primary", event="事件", column=ed.FRONT, question="能少做什么？",
+                   reader="每天改表的会计", why_now="本周换系统", benefit="免手抄",
+                   hkr=[True, True, True], scores=[5]*5)
+        row.update(kwargs)
+        return row
+
+    def result(self, **kwargs):
+        result = dict(finding="能导入一类单据", verified=True, privacy_ok=True, rights_ok=True,
+                      evidence=["https://docs.example.org/record"], scores=[3,4,4,4,3],
+                      retell="免手抄，仍需核对金额", rescore_reason="仅一种格式有此功能",
+                      blind=dict(reviewer="独立模拟", pick=True, reason="正好要交表"))
+        result.update(kwargs)
+        return result
+
+    def test_score_and_old_candidates(self):
+        for i,w in enumerate([15,30,15,30,10]):
+            self.assertEqual(ed.score([5 if j==i else 0 for j in range(5)]),w)
+        self.assertEqual(ed.score([5]*5),100)
+        self.assertEqual(ed.score([5]*5,timely=False),85)
+        for value in ([-1]*5,[6]*5,[True]*5,[5]*6,[1]*4):
+            with self.assertRaises(ValueError):
+                ed.score(value)
+        r=ed.shortlist([self.candidate(scores=[5]*6,result=self.result(scores=[5]*6))],self.dir)
+        self.assertFalse(r["recommended"])
+        self.assertEqual(r["pending"][0]["legacy_scores"],[5]*6)
+        self.assertTrue(r["warnings"])
+
+    def test_topic_blind_is_independent(self):
+        c=self.candidate(result=self.result())
+        view=ed.topic_cards([c])
+        self.assertEqual(set(view["options"][0]), {"id","question","benefit"})
+        with self.assertRaises(ValueError):
+            ed.topic_cards([c,c])
+        snapshots=ed.shortlist([self.candidate()],self.dir)
+        c["result"]["blind"]["pick"]=False
+        out=ed.shortlist([c],self.dir,initial=snapshots)
+        self.assertFalse(out["recommended"])
+        self.assertEqual(out["missing_positions"],list(ed.ROLES))
+        self.assertEqual(out["rejected"][0]["id"],"a")
+        self.assertTrue(out["initial_checked"])
+        self.r["blind_reviews"][0]["pick"]="弃选"
+        self.assertIn("全被弃选",self.errors())
+
+    def test_hard_requirements_not_offset_by_score(self):
+        for fields in [dict(verified=False),dict(rights_ok=False),dict(privacy_ok=False),dict(retell=""),
+                       dict(evidence=["https://aihot.news/items/1"]),dict(evidence=["../result.txt"]),
+                       dict(evidence=[]),dict(rescore_reason=""),dict(blind={}),dict(blind={"pick":1})]:
+            c=self.candidate(result=self.result(scores=[5]*5,**fields))
+            out=ed.shortlist([c],self.dir)
+            self.assertFalse(out["ranking"])
+            self.assertTrue(out["pending"])
+        c=self.candidate(column=ed.TOOLS,result=self.result())
+        self.assertFalse(ed.shortlist([c],self.dir)["ranking"])
+        c["result"].update(ai_extra="不用逐张票录入")
+        self.assertTrue(ed.shortlist([c],self.dir)["ranking"])
+        for bad in [dict(reader=""),dict(hkr=[True,True,False])]:
+            self.assertTrue(ed.shortlist([self.candidate(**bad)],self.dir)["rejected"])
+
+    def test_initial_snapshot_and_new_ranking(self):
+        rows=[self.candidate(),self.candidate(id="b",scores=[3]*5,event="版本二",benefit="改错")]
+        snapshot=ed.shortlist(rows,self.dir)
+        rows[0]["result"]=self.result()
+        self.assertEqual(ed.shortlist(rows,self.dir,initial=snapshot)["unresolved"],["b"])
+        rows[1]["result"]=self.result(reject="重复选题")
+        self.assertFalse(ed.shortlist(rows,self.dir,initial=snapshot)["unresolved"])
+        rows[1]["result"]=self.result(scores=[5]*5)
+        out=ed.shortlist(rows,self.dir,initial={"selection":snapshot})
+        self.assertEqual(out["recommended"][0]["id"],"b")
+        with self.assertRaises(ValueError):
+            ed.shortlist(rows,self.dir,initial=out)
+        with self.assertRaises(ValueError):
+            ed.shortlist(rows[:1],self.dir,initial=snapshot)
+        rows[1]["scores"]=[4]*5
+        with self.assertRaises(ValueError):
+            ed.shortlist(rows,self.dir,initial=snapshot)
+        rows[0]["result"]["scores"]=[5]*5
+        self.assertTrue(ed.shortlist(rows[:1],self.dir,initial=ed.shortlist([self.candidate()],self.dir))["warnings"])
 
     def test_columns(self):
         for fmt,col in [("breaking_news",ed.FRONT),("analysis",ed.FRONT),("business",ed.BIZ),

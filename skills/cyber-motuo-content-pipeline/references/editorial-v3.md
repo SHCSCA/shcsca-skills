@@ -24,42 +24,62 @@
 
 ## 2　先选问题，再用结果竞争版位
 
+在正式写稿前留两份输入。初选记录当时能想到的候选，复选保留每一项的原始字段，只新增 `result`。先对全部问题做独立盲评，再把判断和核实结果写回。详见[五问及评分标准](../child_skills/topic-selection/MODULE.md)。
+
 ```sh
-python -B scripts/editorial.py shortlist candidates.json
-python -B scripts/editorial.py shortlist candidates.json --feedback feedback.json --out ranking.json
+python -B scripts/editorial.py shortlist candidates.json --out first.json
+python -B scripts/editorial.py topic-blind candidates.json --out cards.json
+python -B scripts/editorial.py shortlist checked.json --initial first.json --out ranking.json
 python -B scripts/editorial.py route issue/lead
 ```
 
-候选文件为 JSON 数组，每项如下面的结构示例。示例没有真实运行结果，不能直接入选。
+**初选**　输入 JSON 数组，或含 `candidates` 数组的对象。下例只展示一个假设，不代表实测结论。
 
 ```json
 [
   {
-    "id": "example-only",
+    "id": "q1",
     "channel": "experiment",
     "column": "AI 深度实测",
     "event": "同一份名单从文字转换成网页",
-    "question": "答案写对了，交付网页时还会错吗？",
-    "benefit": "学会保留一份独立原表做验收",
+    "question": "AI 算对了座位，发给同事的网页也一定对吗？",
+    "benefit": "学会在发名单前复核最后一份文件",
+    "reader": "怕把同事排重、排漏的活动组织者",
+    "why_now": "年会临时换座，名单反复改动",
     "hkr": [true, true, true],
-    "scores": [3, 5, 4, 5, 3, 5],
-    "result": {
-      "finding": "",
-      "scores": [0, 0, 0, 0, 0, 0],
-      "evidence": [],
-      "executor": "assistant",
-      "verified": false,
-      "privacy_ok": false,
-      "rights_ok": false
-    }
+    "scores": [3, 4, 4, 4, 3]
   }
 ]
 ```
 
-1. `channel` 选 aihot、primary、community、experiment 或 feedback。H、K、R 分别代表吸引力、信息增量与读者关联。至少通过两项。分数依次为新闻、传播、增量、读者、可信度、视觉，各 0–5。估分依据和商业七问留在选题记录。
-2. 首轮允许缺 result。research_queue 取前六个问题，如有合格的原创实验则至少给一个小样机会。G2 查证、试跑、记录失败和限制后，填写 result 的结论、重评分、依据及三项核实状态。原始依据为 HTTP(S) 原文或候选文件同目录下的脱敏原件相对路径。独立实测须有原件与执行者，只有可核查的作者本人实证才加 5 分。
-3. ranking 展示核实后重排，recommended 按分数和不同事件、收益提出顺序，missing_positions 列缺位。仍需主编按[选题规范](../child_skills/topic-selection/MODULE.md)检查近义重复、证据适用度和商业候选分差。不要把排序自动当定稿。
-4. 可选分析模块导出的 `feedback.json`，仅接收 `mode=live`，最多带回 feedback 列表前两条建议。编辑据此在新候选中提出问题，脚本不擅自改分。演示样本不进真实复盘。
+- `channel` 取 aihot、primary、community、experiment 或 feedback。HKR 依次标记悬念、知识和读者关联。读者关联及另一项成立才入围。缺 `why_now` 则新闻项为 0。
+- `scores` 按新闻、传播、增量、读者、视觉顺序，各 0–5 分，权重为 15%、30%、15%、30%、10%。旧版六项分数仅供追溯，程序提示重评，不会把旧可信度当作视觉分。稿件协议仍为 3.0.0，已交付的稿件无需重做。
+- `research_queue` 优先列前六个问题，给符合条件的原创实验至少一个小样机会。将 `cards.json` 交给未参与选题的读者或独立模型，记录其真正给出的选择及理由，不把初分、来源、作者和拟定版位交给评审。
+
+**复选**　复制初选候选，在每项中加下列 `result`。下面用假设情形展示各字段，核实状态默认关闭。改用实际材料、实际执行者和真实盲评后再跑。确定不选的题可只填 `"result": {"reject": "和昨天同一事件，未找到新增依据"}`。
+
+```json
+{
+  "result": {
+    "finding": "样例假设，源表正确但网页出现重复座位",
+    "scores": [2, 4, 5, 4, 4],
+    "rescore_reason": "只有一次样本，降低新闻分。对照输出直接揭示漏检点，信息与视觉分上调",
+    "retell": "要复核的是发出去的网页，单看计算过程会漏掉交付错误",
+    "ai_extra": "普通表格能去重，额外试的是跨格式导出后还能否查重",
+    "blind": {"reviewer": "", "pick": null, "reason": ""},
+    "evidence": [],
+    "executor": "assistant",
+    "verified": false,
+    "privacy_ok": false,
+    "rights_ok": false
+  }
+}
+```
+
+- `verified` 代表编辑核对了原始材料和适用范围。`evidence` 用公开原文网址或相对候选文件的脱敏原件路径。AIHOT 聚合页不能充当依据。实测须有本地原件，执行者填 assistant 或 author。工具与实测补 `ai_extra`，写对照做法和具体增量。隐私与使用权各自核对。
+- `blind.pick` 用布尔值。false 表示弃选，缺评审则暂缓。评审只模拟时在 `reviewer` 写清。若没有可复述发现或独立复评理由，则留待补查。同分会提示复核，避免为改变排序硬调分。
+- `--initial` 可读取首次 shortlist 输出或主控初选输出，核对候选与初分未改动。快照校验仅比较内容，不能证明实际操作时间或评审独立性。`ranking` 保存复选排序，`recommended` 以事件和收益去重，`missing_positions` 标注缺位，`rejected` 列明淘汰依据，`unresolved` 表示首轮仍需说明的候选。所有问题都被淘汰时，主控返回 reselect_topics，重新找题。若跳过快照，排序只供讨论。主编仍要核对重复、证据强度与版位。
+- 可传 `--feedback feedback.json`。只读正式库 `mode=live` 的前两条建议，程序不改分。用 `manager.py daily --run --candidates checked.json` 复选时同时传 `--initial first.json` 和正式数据目录 `--center`。缺位、未处理首轮候选或缺初选快照，先回选题阶段。
 
 ## 3　编辑记录、盲读和验收
 
