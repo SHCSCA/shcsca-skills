@@ -20,6 +20,7 @@ MODES, FORMATS = _rules["EVIDENCE"], tuple(_rules["FORMATS"])
 CHANNELS = ("aihot", "primary", "community", "experiment", "feedback")
 GIF_KINDS = ("result", "operation", "comparison", "failure", "fix", "data")
 WEIGHTS = (15, 30, 15, 30, 10)
+STORY_TYPES = ("direct", "breaking", "business", "profile", "discovery")
 ROLES = ("lead", "support_1", "support_2")
 # Keep false positives visible to a reviewer instead of quietly rewriting the article.
 LINK_ACTION = re.compile(
@@ -172,6 +173,7 @@ def shortlist(candidates, root, feedback=None, initial=None):
         raise ValueError("候选文件应为数组，或含 candidates 数组")
     queue, verified, waiting, rejected, warnings = [], [], [], [], []
     first = {}
+    pinned = None
     reviewing = any(obj(obj(c).get("result")) for c in candidates)
     for c in candidates:
         if not isinstance(c, dict) or any(not text(c.get(k)) for k in ("id", "event", "question", "benefit")):
@@ -182,6 +184,16 @@ def shortlist(candidates, root, feedback=None, initial=None):
         first[key] = digest({k: v for k, v in c.items() if k != "result"})
         if c.get("channel") not in CHANNELS or c.get("column") not in COLUMNS:
             raise ValueError(key + " 的来源渠道或专栏不在约定范围")
+        kind = c.get("story_type", "direct")
+        impact = text(c.get("impact"))
+        if kind not in STORY_TYPES:
+            raise ValueError(key + " 的 story_type 不在约定范围")
+        if type(c.get("pinned_lead", False)) is not bool:
+            raise ValueError(key + " 的 pinned_lead 只能用布尔值")
+        if c.get("pinned_lead"):
+            if pinned is not None:
+                raise ValueError("一次只能指定一篇头条")
+            pinned = key
         hkr = c.get("hkr")
         if len(seq(hkr)) != 3 or any(type(x) is not bool for x in hkr):
             raise ValueError(key + " 的 hkr 需分别给出三个布尔值")
@@ -191,11 +203,13 @@ def shortlist(candidates, root, feedback=None, initial=None):
             warnings.append(key + " 使用旧版六维分，已保留原记录。请按新版五维分别评估初选与复选，另核可信度。")
             waiting.append({"id": key, "reason": "旧评分仅供追溯", "legacy_scores": values})
             continue
-        if sum(hkr) < 2 or not hkr[2] or not text(c.get("reader")):
-            rejected.append({"id": key, "reason": "谁会受影响？读者关联或信息、悬念不足，换角度再选"})
+        # A consequential story can have a real audience without a personal pain point.
+        public_interest = kind != "direct" and hkr[0] and hkr[1] and impact
+        if not text(c.get("reader")) or not ((hkr[2] and any(hkr[:2])) or public_interest):
+            rejected.append({"id": key, "reason": "请补足读者处境和看点，或交代有悬念、有新知的事件会改变什么"})
             continue
         row = {k: c[k] for k in ("event", "question", "benefit", "column", "channel", "reader")}
-        row["id"] = key
+        row.update(id=key, story_type=kind, impact=impact, pinned_lead=(key == pinned))
         row["why_now"] = text(c.get("why_now"))
         if not row["why_now"]:
             warnings.append(key + " 缺少今天阅读的理由，本轮新闻价值不计分")
@@ -226,13 +240,18 @@ def shortlist(candidates, root, feedback=None, initial=None):
             raise ValueError("请核对初选快照。两轮保留同一批候选及原分，只在各项 result 中复评。若换题，另存新一轮。")
     elif reviewing:
         warnings.append("没有关联初选快照，本次排名只能参考。用 --initial 初选结果.json 核对是否漏题或改分。")
-    queue.sort(key=lambda r: -r["initial_score"])
-    # Keep one place for a proposed original test even without finished evidence.
+    def order(row, value, scores):
+        big_story = row["story_type"] != "direct" and bool(row["impact"]) and bool(row["why_now"])
+        return -row[value], -int(big_story), -row[scores][0] if big_story else 0
+
+    queue.sort(key=lambda r: order(r, "initial_score", "initial_scores"))
+    # Reserve research slots without altering the underlying score or blind order.
     sample = next((r for r in queue if r["channel"] == "experiment"), None)
-    research = queue[:6]
-    if sample and sample not in research:
-        research = research[:5] + [sample]
-    ranked = sorted(verified, key=lambda r: -r["final_score"])
+    reserved = {row["id"] for row in queue if row["pinned_lead"] or row is sample}
+    research = [row for row in queue if row["id"] in reserved]
+    research += [row for row in queue if row["id"] not in reserved][:6-len(reserved)]
+    research.sort(key=lambda r: order(r, "initial_score", "initial_scores"))
+    ranked = sorted(verified, key=lambda r: order(r, "final_score", "scores"))
     if len(research) >= 3 and all(r["initial_scores"][1] == 5 for r in research):
         warnings.append("初选队列传播项全部满分，比较具体冲突和转述理由，检查评分能否区分选题。")
     if len(ranked) >= 3 and all(row["scores"][1] == 5 for row in ranked):
@@ -242,19 +261,26 @@ def shortlist(candidates, root, feedback=None, initial=None):
     if reviewing and unexplained:
         warnings.append("首轮仍有候选没有查完或说明取舍，补查或填写 result.reject 后再定稿。")
     picks, events, benefits = [], set(), set()
-    for row in ranked:
+    # Position is independent of ranking. Never replace a requested but unverified lead.
+    lineup = sorted(ranked, key=lambda r: not r["pinned_lead"])
+    vacant = pinned is not None and not any(r["pinned_lead"] for r in lineup)
+    slots = ROLES[1:] if vacant else ROLES
+    if reviewing and vacant:
+        warnings.append("指定头条尚未通过，保留空位。请补证或换角度重新盲评。")
+    for row in lineup:
         event, benefit = normal(row["event"]), normal(row["benefit"])
         if event in events or benefit in benefits:
             continue
-        picks.append({**row, "batch_role": ROLES[len(picks)]})
+        picks.append({**row, "batch_role": slots[len(picks)]})
         events.add(event)
         benefits.add(benefit)
-        if len(picks) == 3:
+        if len(picks) == len(slots):
             break
     return {"phase": "review" if reviewing else "research", "initial_digests": first,
             "initial_checked": initial is not None, "candidate_count": len(candidates),
             "research_queue": research, "ranking": ranked, "recommended": picks,
-            "missing_positions": list(ROLES[len(picks):]), "pending": waiting,
+            "pinned_lead": pinned, "missing_positions": [k for k in ROLES if k not in {p["batch_role"] for p in picks}],
+            "pending": waiting,
             "rejected": rejected, "warnings": warnings, "unresolved": unexplained,
             "feedback": seq(feedback)[:2], "note": "分数是编辑预估。允许全弃，缺位先补采。历史反馈与模拟盲评都不代表实际点击率。"}
 
@@ -336,14 +362,18 @@ def parts(folder):
     return a, m
 
 
+def cover_asset(m):
+    return next((x for x in seq(m.get("assets")) if obj(x).get("kind") == "cover"), {})
+
+
 def cover_text(m):
-    return next((text(x.get("cover_short_title")) for x in seq(m.get("assets"))
-                 if isinstance(x, dict) and x.get("kind") == "cover"), "")
+    return text(cover_asset(m).get("cover_short_title"))
 
 
 def template(a, m):
     return {
         "article_id": a.get("article_id"), "title": a.get("title"), "short_title": cover_text(m),
+        **({"cover_text_mode": "scene"} if cover_asset(m).get("cover_text_mode") == "scene" else {}),
         "headline_options": [a.get("title"), "", "", "", ""], "chosen_reason": "",
         "blind_reviews": [{"reviewer": "", "audience": "", "pick": "", "expectation": "", "risk": ""}],
         "claims": [{"claim": "", "block_ids": [], "evidence": [], "limit": ""}],
@@ -365,7 +395,7 @@ def blind(record):
     if len(options) < 2 or not distinct_strings(options):
         raise ValueError("请先填写互不雷同的标题候选")
     return {"options": sorted(options, key=digest), "short_title": record.get("short_title"),
-            "prompt": "只按拟定读者身份选择一条或弃选。复述点开后期待看到的证据、风险与不懂的词。"}
+            "prompt": "只按拟定读者身份选择一条或弃选。复述你看到的事件，点开后期待的证据、误读风险和不懂的词。"}
 
 
 def title_numbers(s):
@@ -399,9 +429,10 @@ def audit(folder, strict=False):
         findings.append("标题或短字承诺全部成功，正文有失败或修正。缩小主张并核对原始记录。")
     if not 16 <= len(normal(title)) <= 28:
         warnings.append("检查标题在微信列表的实际换行。建议 16–28 字。")
-    if not 2 <= len(normal(short)) <= 8:
-        findings.append("封面需要 2–8 字的短标题")
-    if title != text(m.get("article_title")) or (a.get("cover_short_title") and short != text(a.get("cover_short_title"))):
+    cover = cover_asset(m)
+    if problem := _rules["cover_error"](cover, a, m, record):
+        findings.append(problem)
+    if title != text(m.get("article_title")):
         findings.append("标题或封面短字与清单不符")
     suggestion = route(a)
     if modern:
@@ -420,6 +451,8 @@ def audit(folder, strict=False):
         choices = seq(record.get("headline_options"))
         if len(choices) < 5 or not distinct_strings(choices) or title not in choices or not text(record.get("chosen_reason")):
             findings.append("请记录至少 5 个不同标题、入选标题和选用理由")
+        if choices and all(text(choice).endswith(("？", "?")) for choice in choices):
+            warnings.append("候选全是问句。试一条直接交代事件、行动或结果的陈述句，再比较打开理由。")
         reviews = seq(record.get("blind_reviews"))
         if not reviews or not all(all(text(obj(r).get(k)) for k in ("audience", "reviewer", "expectation", "risk"))
                                   and obj(r).get("pick") in choices + ["弃选"] for r in reviews):
@@ -488,6 +521,8 @@ def audit(folder, strict=False):
                     "author", "summary", "format_type", "column", "source_level", "evidence_mode", "body",
                     "engagement_question", "follow_prompt", "lead_magnet_keyword", "lead_magnet_ready")},
         "short_title": short, "media": media, "evidence": evidence,
+        # Preserve all existing approvals for the original short-title contract.
+        **({"cover_text_mode": "scene"} if cover.get("cover_text_mode") == "scene" else {}),
         "reader_links": sorted(view.links), "visible_text": digest("".join(view.chunks)),
         "record": {k: v for k, v in record.items() if k != "approval"}
     })

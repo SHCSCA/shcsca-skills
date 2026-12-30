@@ -14,7 +14,7 @@
 | 商品视觉 | [`amz-create-image`](skills/amz-create-image/README.md) | 给摄影师或美工准备主图、副图、普通 A+ 或高级 A+ 的 Excel 需求稿。 |
 | 市场与选品 | [`amz-market-research-orchestrated`](skills/amz-market-research-orchestrated/README.md) | 评估市场进入、竞品与拓品机会，交付可离线打开的研究报告、Markdown 稿和数据包。 |
 | 功能验证 | [`zach-feature-demand-validator`](skills/zach-feature-demand-validator/README.md) | 用评论、关键词和社区讨论验证某项功能需求，交付证据、判断和 CSV。 |
-| 公众号运营 | [`cyber-motuo-content-pipeline`](skills/cyber-motuo-content-pipeline/README.md) | V3.0.2 支持选题盲评与查证后复选，制作一主两从、保存预览草稿、分析微信导出报表。 |
+| 公众号运营 | [`cyber-motuo-content-pipeline`](skills/cyber-motuo-content-pipeline/README.md) | V3.0.3 支持指定头条、选题盲评和两种封面模式。制作一主两从，保存预览草稿，分析微信导出报表。 |
 | AI 资讯 | [`aihot`](skills/aihot/SKILL.md) | 通过只读接口查询最新资讯、热点、日报和主题动态。 |
 | 深度研究 | [`hv-analysis`](skills/hv-analysis/SKILL.md) | 纵向追踪演变、横向对比竞品，形成可回查的研究报告。 |
 | 中文长文 | [`khazix-writer`](skills/khazix-writer/SKILL.md) | 按叙事方法完成中文长文，用四层自检校验结构、表达和内容。 |
@@ -37,7 +37,11 @@
 
 手动安装时，从 [仓库](https://github.com/SHCSCA/shcsca-skills) 下载源码或使用 `git clone https://github.com/SHCSCA/shcsca-skills.git`。例如，把 `skills/amz-ad-architecture/` 整个复制到工具配置的 Skills 目录。
 
-**赛博墨拓 V3.0.2**　选题时，读者关联和传播吸引力各占 30%。查证来源后重新评分，盲评可以全部弃选。详见[选题与复选示例](skills/cyber-motuo-content-pipeline/references/editorial-v3.md)。
+### 赛博墨拓 V3.0.3
+
+可以直接说「把这条科技新闻放头条，另外两篇重新选，先给我看列表」。主控会保留指定位次，核实事件和影响，再让其余候选竞争两个次条。若头条证据不足，主控会说明缺口，保留该版位。
+
+封面可以让人物、动作和道具讲清事件，也可以用 2–8 字突出关键数字或反差。横封和方封分别构图。详见[主控使用指南](skills/cyber-motuo-content-pipeline/README.md)中的选题、封面与交付说明。
 
 **安装提示**　安装时请按[安装与依赖](skills/cyber-motuo-content-pipeline/README.md#安装与依赖)保留同级配套目录，使用 AIHOT 渠道时再安装 `aihot`。首次使用可先[离线试跑](skills/cyber-motuo-content-pipeline/README.md#交付与验收)，不需要账号凭据。
 

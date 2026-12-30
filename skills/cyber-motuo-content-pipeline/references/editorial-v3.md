@@ -52,9 +52,11 @@ python -B scripts/editorial.py route issue/lead
 ]
 ```
 
-- `channel` 取 aihot、primary、community、experiment 或 feedback。HKR 依次标记悬念、知识和读者关联。读者关联及另一项成立才入围。缺 `why_now` 则新闻项为 0。
+- `channel` 取 aihot、primary、community、experiment 或 feedback。HKR 依次标记悬念、知识和读者关联。普通题需要读者关联及另一项。缺 `why_now` 则新闻项为 0。
+- `story_type` 默认 `direct`。可选 `breaking`（突发）、`business`（商业变局）、`profile`（人物经历）和 `discovery`（突破）。行业题缺直接痛点时，允许 `"hkr":[true,true,false]`，仍须提供 `reader` 和具体的 `impact`，例如「这次公布了哪一步能跑通，改变读者对整套系统已开放的判断」。第 4 项分数看目标读者对这项改变的关注程度。栏目仍按文章主要价值选。
+- 只有用户明确指定头条时，才给唯一一个候选加 `"pinned_lead":true`。指定信息不出现在盲评，不能补分或跳过查证。推荐时先放合格的指定头条，再对其余候选去重。若指定题未通过，保留头条空位，次条仍可入选。
 - `scores` 按新闻、传播、增量、读者、视觉顺序，各 0–5 分，权重为 15%、30%、15%、30%、10%。旧版六项分数仅供追溯，程序提示重评，不会把旧可信度当作视觉分。稿件协议仍为 3.0.0，已交付的稿件无需重做。
-- `research_queue` 优先列前六个问题，给符合条件的原创实验至少一个小样机会。将 `cards.json` 交给未参与选题的读者或独立模型，记录其真正给出的选择及理由，不把初分、来源、作者和拟定版位交给评审。
+- `research_queue` 最多列六个问题，给符合条件的指定头条与原创实验各留机会。将 `cards.json` 交给未参与选题的读者或独立模型，记录其真正给出的选择及理由，不把初分、来源、作者和拟定版位交给评审。
 
 **复选**　复制初选候选，在每项中加下列 `result`。下面用假设情形展示各字段，核实状态默认关闭。改用实际材料、实际执行者和真实盲评后再跑。确定不选的题可只填 `"result": {"reject": "和昨天同一事件，未找到新增依据"}`。
 
@@ -98,7 +100,8 @@ init 仅读正文和清单，生成空白待填记录，不会补写运行结果
 | blind_reviews | 使用 blind 命令打散标题，附实际缩略图。让未参与写稿的人或独立模型盲读。reviewer 明示身份，audience 记录目标读者，pick 填候选原文或「弃选」，expectation 和 risk 记录预期与风险。不可伪造评论或点击率。 |
 | claims | 每条填 claim、block_ids、evidence、limit。引用现有段落编号、独立原文或本篇目录内脱敏原件路径。数字和型号用与标题一致的口径。标题改动后对照最新结论，核对范围与分母。 |
 | experiment | 有实测时填 executor（author、assistant 或 mixed 中的 both）、task、environment、expected、observed、boundary、artifacts。至少一份独立本地原件。实验设计见[实验室](../child_skills/experiment-lab/MODULE.md)。 |
-| cover_options、cover_choice | 三种构图草案和最终选择理由。横方分别制作。首图、双封、四周留白和微信列表压字分别检查。 |
+| cover_options、cover_choice | 三种构图与取舍，说明主体、动作、关键物件以及是否需要独立大字。横方分别验收原生标题压字、人物与道具是否可辨。 |
+| short_title | 对应清单唯一封面资产的 `cover_short_title`。默认 `short` 写 2–8 字。场景主导时在该资产上给 `"cover_text_mode":"scene","cover_short_title":""`，编辑记录的 `short_title` 为空字符串。场景封面仍要如实登记画面暗示及证据。 |
 | gif_roles | 以 asset_id 为键，kind 取 result、operation、comparison、failure、fix 或 data。change 写清静态图会丢掉哪个变化。相同变化的两次剪辑不能充数。 |
 | actions | 每项写 block_id、kind、target、checked。init 会提出初步建议，审稿时逐项确认。详情见下文。 |
 | approval | 完成独立审核后由审核方写 reviewer、title_evidence_checked、privacy_checked 和 digest。保留原始审核意见，不得通过脚本自动勾选。 |

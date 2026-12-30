@@ -14,6 +14,28 @@ FORMATS = {
 EVIDENCE = ("author_test", "assistant_test", "public_source", "mixed")
 
 
+def cover_error(cover, article, manifest, editorial=None):
+    """Scene is opt-in per V3 dual-cover asset. An omitted title is never an opt-in."""
+    mode = cover.get("cover_text_mode", "short")
+    title = cover.get("cover_short_title")
+    if mode == "scene":
+        if article.get("pipeline_version") != VERSION or title != "":
+            return "场景封面仅支持新版，cover_short_title 必须显式填空字符串。"
+    elif mode == "short":
+        if not isinstance(title, str) or not 2 <= len("".join(title.split())) <= 8:
+            return "cover_short_title 需要 2–8 字的短标题。"
+    else:
+        return "cover_text_mode 仅可选 short 或 scene。"
+    for item in (article, manifest, editorial or {}):
+        if item.get("cover_text_mode", mode) != mode:
+            return "cover_text_mode 与封面记录不匹配。"
+    if "cover_short_title" in article and article["cover_short_title"] != title:
+        return "文章 cover_short_title 与双封短字不匹配。"
+    if editorial and mode == "scene" and editorial.get("short_title") != "":
+        return "场景封面的 editorial.short_title 应为空字符串。"
+    return ""
+
+
 def check_format(a, m):
     errors = []
     for key, choices in (("column", COLUMNS), ("format_type", tuple(FORMATS)), ("evidence_mode", EVIDENCE)):

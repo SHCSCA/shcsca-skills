@@ -146,7 +146,7 @@
           },
           "cover_short_title": {
             "type": "string",
-            "description": "Text overlaid in the upper part of a list cover, 2–8 non-whitespace characters."
+            "description": "short (default): 2–8 non-whitespace characters. For scene, set to an empty string."
           },
           "reader_question": {
             "type": "string"
@@ -256,6 +256,15 @@
           "square_file": {
             "type": "string",
             "minLength": 1
+          },
+          "cover_text_mode": {
+            "type": "string",
+            "enum": [
+              "short",
+              "scene"
+            ],
+            "default": "short",
+            "description": "V3 cover only. Use scene when neither cover has an independent headline."
           }
         }
       }
@@ -542,6 +551,9 @@
                 "properties": {
                   "embed_in_body": {
                     "const": false
+                  },
+                  "cover_text_mode": {
+                    "const": "short"
                   }
                 }
               },
@@ -584,7 +596,52 @@
           "format_type",
           "column",
           "evidence_mode"
-        ]
+        ],
+        "properties": {
+          "assets": {
+            "items": {
+              "if": {
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "cover"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "cover_short_title"
+                ],
+                "if": {
+                  "required": [
+                    "cover_text_mode"
+                  ],
+                  "properties": {
+                    "cover_text_mode": {
+                      "const": "scene"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "cover_short_title": {
+                      "const": ""
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "cover_short_title": {
+                      "pattern": "^\\s*(?:\\S\\s*){2,8}$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   ]

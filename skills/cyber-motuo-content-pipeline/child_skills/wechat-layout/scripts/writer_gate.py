@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from urllib.parse import parse_qsl, urlsplit
 import v231_runtime
 import media_checks
-from format_rules import check_format, FORMATS
+from format_rules import check_format, cover_error, FORMATS
 
 REQUIRED_FILES = {
     "skills/khazix-writer/SKILL.md",
@@ -189,9 +189,8 @@ def validate_writer_gate(article, manifest=None):
         if explicit_tier or "cover_playbook" in article:
             for cover in manifest.get("assets", []):
                 if cover.get("kind") == "cover" and cover.get("is_placeholder") is not True:
-                    short_title = cover.get("cover_short_title")
-                    if not has_text(short_title) or not 2 <= len("".join(short_title.split())) <= 8:
-                        errors.append(f"{cover.get('asset_id')}: cover_short_title must be 2–8 characters.")
+                    if problem := cover_error(cover, article, manifest):
+                        errors.append(f"{cover.get('asset_id')}: {problem}")
         body_assets = countable_body_assets(manifest)
         gifs = []
         for asset in body_assets:
