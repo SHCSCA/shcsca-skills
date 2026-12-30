@@ -260,6 +260,62 @@ class Case(unittest.TestCase):
         rows[0]["result"]["scores"]=[5]*5
         self.assertTrue(ed.shortlist(rows[:1],self.dir,initial=ed.shortlist([self.candidate()],self.dir))["warnings"])
 
+    def test_industry_impact_and_source_gate(self):
+        news = self.candidate(hkr=[True,True,False],story_type="breaking", impact="普通软件首次跑赢硬件",result=self.result())
+        self.assertEqual(len(ed.shortlist([news],self.dir)["recommended"]),1)
+        for fields in (dict(impact=""),dict(reader=""),dict(story_type="direct"),dict(hkr=[False,True,False]),
+                       dict(result=self.result(verified=False)),dict(result=self.result(rights_ok=False))):
+            self.assertFalse(ed.shortlist([{**news,**fields}],self.dir)["recommended"])
+        with self.assertRaises(ValueError):
+            ed.shortlist([{**news,"story_type":"viral"}],self.dir)
+
+    def test_tied_news_and_user_designated_lead(self):
+        rows = [self.candidate(id=str(i),event=f"事件{i}",benefit=f"知识{i}",result=self.result())
+                for i in range(9)]
+        rows[3].update(story_type="discovery",impact="首次找到完整记录")
+        self.assertEqual(ed.shortlist(rows,self.dir)["ranking"][0]["id"],"3")
+        rows[-2].update(scores=[1]*5, pinned_lead=True, result=self.result(scores=[1]*5))
+        rows[-1].update(scores=[1]*5,channel="experiment",result=self.result(reject="样例待核"))
+        sel=ed.shortlist(rows,self.dir)
+        self.assertTrue({"7","8"} <= {v["id"] for v in sel["research_queue"]})
+        self.assertEqual(sel["ranking"][0]["id"],"3")
+        self.assertEqual(sel["recommended"][0]["id"],"7")
+        self.assertEqual(sel["recommended"][0]["batch_role"],"lead")
+        self.assertNotIn("pinned_lead",str(ed.topic_cards(rows)))
+        rows[-2]["result"]["verified"]=False
+        sel=ed.shortlist(rows,self.dir)
+        self.assertEqual(sel["missing_positions"],["lead"])
+        self.assertEqual([v["batch_role"] for v in sel["recommended"]],["support_1","support_2"])
+        rows[-2]["result"]=self.result(blind=dict(reviewer="读者",pick=False,reason="存疑"))
+        self.assertEqual(ed.shortlist(rows,self.dir)["missing_positions"],["lead"])
+        rows[0]["pinned_lead"]=True
+        with self.assertRaises(ValueError):ed.shortlist(rows,self.dir)
+
+    def test_scene_cover_opt_in_and_matching(self):
+        cover = self.m["assets"][0]
+        cover["cover_short_title"] = self.r["short_title"] = ""
+        self.assertIn("cover_short_title",self.errors())
+        cover["cover_text_mode"] = "scene"
+        self.assertEqual(ed.template(self.a,self.m)["cover_text_mode"], "scene")
+        self.assertIn("旧审核失效",self.errors())
+        self.seal()
+        self.assertEqual(self.errors(),"")
+        self.a["cover_text_mode"]="short"
+        self.assertIn("cover_text_mode",self.errors())
+        self.a["cover_text_mode"]="scene"
+        self.r["short_title"]="额外字"
+        self.assertIn("short_title",self.errors())
+
+    def test_blind_headline_variation(self):
+        self.title="谁来核对30人的排班表，AI吗？"
+        self.a["title"]=self.m["article_title"]=self.r["title"]=self.title
+        self.r["headline_options"]=[self.title,"拿什么核对？","差在哪儿？","谁负责？","为什么会错？"]
+        self.r["blind_reviews"][0]["pick"]=self.title
+        self.seal()
+        self.assertIn("问句",str(self.audit()["warnings"]))
+        self.r["headline_options"][-1]="AI 算对了，抄错了"
+        self.assertNotIn("问句",str(self.audit()["warnings"]))
+
     def test_columns(self):
         for fmt,col in [("breaking_news",ed.FRONT),("analysis",ed.FRONT),("business",ed.BIZ),
                         ("review",ed.TEST),("tutorial",ed.TOOLS),("tool",ed.TOOLS)]:

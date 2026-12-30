@@ -50,11 +50,14 @@ def make_demo_issue(root):
         for asset in m["assets"]:
             asset.pop("url",None)
             asset["preview_result"]={}
+            if i == 0 and asset.get("kind") == "cover":
+                asset.update(cover_text_mode="scene", cover_short_title="")
+                a.update(cover_text_mode="scene", cover_short_title="")
         for name,data in [("article-input.json",a),("asset-manifest.json",m)]:
             _save(f/name,data)
         subprocess.run([sys.executable,"-B","-X","utf8",str(LAYOUT/"render_wechat_article.py"),
                         "--article",str(f/"article-input.json"),"--manifest",str(f/"asset-manifest.json"),
-                        "--out-dir",str(f)],check=True,stdout=subprocess.DEVNULL)
+                        "--out-dir",str(f),"--standalone-preview"],check=True,stdout=subprocess.DEVNULL)
         assert not ed.load(f/"layout-report.json")["wechat_ready"]
         record = ed.template(a,m)
         (f/"TEST_ONLY.txt").write_text("仅供测试的合成证据。没有执行真实实验。", encoding="utf8")
@@ -86,6 +89,10 @@ class TestDemo(unittest.TestCase):
                 self.assertTrue(ed.load(root/role/"article-input.json")["test_only"])
                 self.assertEqual(ed.audit(root/role,strict=True)["status"],"pass")
                 self.assertFalse(ed.load(root/role/"layout-report.json")["wechat_ready"])
+                preview=(root/role/"preview.standalone.html").read_text(encoding="utf8")
+                self.assertIn('data-component="dual-cover-preview"',preview)
+                self.assertNotIn("双封验收（）",preview)
+                self.assertEqual(bool(ed.load(root/role/"editorial.json")["short_title"]),role != "lead")
 
 
 if __name__=="__main__":

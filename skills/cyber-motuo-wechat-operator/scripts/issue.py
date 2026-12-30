@@ -167,7 +167,14 @@ def read_article(folder, role):
     covers=[x for x in m['assets'] if x['kind']=='cover']
     require(len(covers)==1 and covers[0].get('embed_in_body') is False, '每篇需一个双封记录')
     c=covers[0]
-    require(2<=len(canon(c['cover_short_title']))<=8,'封面短字需 2–8 字')
+    mode, short = c.get('cover_text_mode', 'short'), c.get('cover_short_title')
+    require(mode in ('short', 'scene') and mode == a.get('cover_text_mode', mode) == m.get('cover_text_mode', mode),
+            '封面用字模式无效或不匹配')
+    if mode == 'scene':
+        require(version == '3.0.0' and short == '', '场景封面需明确填写空字符串')
+    else:
+        require(isinstance(short, str) and 2 <= len(canon(short)) <= 8, '封面短字需 2–8 字')
+    require(a.get('cover_short_title', short) == short, '短字与文章不一致')
     assets={k:inspect(folder,c[v],k) for k,v in [('wide','file'),('square','square_file')]}
     require(assets['wide']['hash']!=assets['square']['hash'],'双封不得使用同一文件')
     media=[x for x in m['assets'] if x.get('embed_in_body')]
@@ -200,6 +207,8 @@ def read_article(folder, role):
     meta=dict(article_id=a['article_id'],role=role,title=a['title'],author=a['author'],digest=a['summary'],
               column=col,column_source=source,cover_short_title=c['cover_short_title'],selected='wide' if role=='lead' else 'square',
               body_sha256=sha(template.encode()),inline=inline,assets={k:v['hash'] for k,v in assets.items()})
+    if mode == 'scene':
+        meta['cover_text_mode'] = mode
     return dict(issue=a['issue_id'],version=version,meta=meta,question=canon(a['engagement_question']).rstrip('？?！!。'),
                 assets=assets,template=template,gifs=gifs,folder=folder,body_text=canon(''.join(b['text'] for b in a['body'])),
                 test_only=any(x.get('test_only') for x in (a,m,r)) or (folder/'TEST_ONLY').exists())

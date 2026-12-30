@@ -4,6 +4,8 @@
 
 ## 使用
 
+V3 横方双封需各自提供原图。默认封面短字为 2–8 字。若封面靠人物和动作讲清事件，在唯一封面资产显式给出 `"cover_text_mode":"scene","cover_short_title":""`。此时验收关注主体、动作、裁切和微信自带的标题区。短字为空既不会免去双封检查，也不会改动微信文章标题。见[主控的双封说明](../cyber-motuo-content-pipeline/child_skills/visual-packaging/MODULE.md)。
+
 客户端需要 Python 3.10+、Pillow、lxml。建议在现有项目解释器运行。以下示例在本技能根目录的 PowerShell 里执行。请换成本次真实路径和期号。
 
 ```powershell

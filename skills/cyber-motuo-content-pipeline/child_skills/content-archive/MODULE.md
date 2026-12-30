@@ -19,7 +19,7 @@ description: >
 - 03 候选池统计、HKR、基础分与一手加分、档位、原型、来源级别、C/H 套系、叙事主线和标题候选；
 - 适用时保留 AIHOT 条目 ID、原始来源和核验资料；
 - 正文、最终标题、文章原型、Khazix Writer加载证明、L1–L4报告、正文长度和稳定block_id；
-- 08 封面与短标题、实际正文图数与 GIF 数、逐图清单、素材来源、逐张 GIF 的手机实播结果；
+- 08 双封的场景或短字模式、图上实际文字与动作、实际正文图数与 GIF 数、逐图清单、素材来源、逐张 GIF 的手机实播结果；
 - 09 article.wechat.html、preview.mobile.html、layout-report.json和asset-manifest.json；
 - 内容质检、AIHOT使用授权状态、亚马逊隐私检查、微信端验收状态；
 - 微信草稿ID、创建时间或失败原因；

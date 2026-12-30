@@ -245,7 +245,7 @@ def build_standalone_preview(preview_html: str, manifest: dict, output_dir: Path
             if src:
                 imgs.append(f'<img src="{esc(src)}" alt="{label}" style="{style}" />')
         if imgs:
-            short_t = esc(cov.get("cover_short_title", ""))
+            short_t = "场景主导，无独立标题" if cov.get("cover_text_mode") == "scene" else esc(cov.get("cover_short_title", ""))
             strip = (
                 '<section data-component="dual-cover-preview" style="margin:0 8px 18px;padding:12px;background:#F7FAF9;border:1px solid #D9E2EC;border-radius:8px;">'
                 f'<p style="margin:0 0 8px;font-size:12px;font-weight:700;color:#1E5646;">双封验收（{short_t}）</p>'

@@ -30,7 +30,7 @@ description: >
 
 ## 视觉数量与素材契约
 
-按 08 档位校验实际正文图数。程序从清单中重算 `body_visual_count` 和 `gif_count`，并与 `visual_plan` 核对。V3.0 新稿强制至少 2 张实际嵌入的正文 GIF（不支持 0 GIF 豁免），并校验纯文字信息卡 `text_card` ≤ 50%、单段 ≤ 140 字、图间正文 ≤ 500 字、无参考信源块、无图片下灰色图注与固定两段关注尾区。旧版输入保持兼容。封面只登记一条，填写 2–8 字 cover_short_title 和本地 file、square_file。实读横封比例约 2.35∶1、方封 1∶1，区分两项手机缩略图验收。实读本地 GIF 画面变化，排除单帧和重复文件。
+按 08 档位校验实际正文图数。程序从清单中重算 `body_visual_count` 和 `gif_count`，并与 `visual_plan` 核对。V3.0 新稿强制至少 2 张实际嵌入的正文 GIF（不支持 0 GIF 豁免），并校验纯文字信息卡 `text_card` ≤ 50%、单段 ≤ 140 字、图间正文 ≤ 500 字、无参考信源块、无图片下灰色图注与固定两段关注尾区。旧版输入保持兼容。封面只登记一条，填写本地 file、square_file。默认 short 填 2–8 字 cover_short_title。V3 场景封面在该资产明确写 `"cover_text_mode":"scene","cover_short_title":""`，仍需双封。详见[08 的登记说明](../visual-packaging/MODULE.md)。实读横封比例约 2.35∶1、方封 1∶1，区分两项手机缩略图验收。实读本地 GIF 画面变化，排除单帧和重复文件。
 
 每个正文素材必须包含asset_id、kind、source、reader_question、representation、use_conditions、license_status、acquired_at、status、is_placeholder、alt、story_beat、evidence_role和placement.anchor_block_id。
 

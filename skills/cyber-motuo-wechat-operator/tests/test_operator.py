@@ -124,6 +124,22 @@ class Tests(unittest.TestCase):
             path.write_text(path.read_text('utf8').replace('测试文章1','新标题'),'utf8')
         self.issue=read_issue(self.root)
 
+    def test_scene_cover_mixed_with_short_titles(self):
+        m=self.root/'lead'/'asset-manifest.json'
+        x=json.loads(m.read_text('utf8'))
+        c=x['assets'][0]
+        for mode,value in [('scene','有字'),('short',''),('unknown',''),('scene',None)]:
+            c.update(cover_short_title=value,cover_text_mode=mode)
+            m.write_text(json.dumps(x),'utf8')
+            with self.assertRaises(Stop):read_issue(self.root)
+        c.update(cover_short_title='',cover_text_mode='scene')
+        m.write_text(json.dumps(x),'utf8')
+        self.issue=read_issue(self.root)
+        self.assertEqual(self.issue['articles'][0]['meta']['cover_text_mode'],'scene')
+        self.deliver()
+        self.assertEqual(len(self.api.rows),3)
+        self.assertEqual(self.state['readback']['fingerprint'],self.issue['fingerprint'])
+
     def test_preview_does_not_write(self):
         state=self.base/'state'
         args=cli.parse(['--issue-dir',str(self.root),'--account','示例','--state',str(state)])

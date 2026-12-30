@@ -39,6 +39,23 @@ class FormatTest(unittest.TestCase):
         self.a['lead_magnet_keyword']='样例'
         self.a['lead_magnet_ready']=True
         self.assertTrue(any('redemption_evidence' in x for x in self.errors()))
+    def test_scene_empty_title_only_on_explicit_opt_in(self):
+        c=self.m['assets'][-1]
+        self.assertEqual(c['kind'],'cover')
+        c.update(cover_short_title='',cover_text_mode='scene')
+        self.assertEqual(self.errors(),[])
+        self.a['cover_text_mode']='short'
+        self.assertTrue(self.errors())
+        self.a.pop('cover_text_mode')
+        for mode,title in [('scene','保留字'),('scene','  '),('short',''),('bad','例子')]:
+            c.update(cover_text_mode=mode,cover_short_title=title)
+            self.assertTrue(self.errors())
+        c.update(cover_text_mode='scene',cover_short_title='')
+        c.pop('square_file')
+        from render_wechat_article import render_article
+        with self.assertRaisesRegex(ValueError, 'square_file'):
+            render_article(self.a,dict(self.m,_manifest_dir=self.tmp.name),Path(self.tmp.name),'production')
+
     def test_no_bad_metadata(self):
         self.a['format_type']=self.m['format_type']='science_fiction'
         self.assertTrue(any('format_type' in x for x in self.errors()))
