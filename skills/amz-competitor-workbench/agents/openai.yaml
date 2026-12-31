@@ -1,0 +1,12 @@
+interface:
+  display_name: "亚马逊竞品动作与效果 V3.0"
+  short_description: "还原竞品动作，复查后续三天和七天的效果、本品订单变化和应对条件，支持离线报告与 Excel"
+  default_prompt: "使用 $amz-competitor-workbench 复盘竞品已发生的动作，核对前后三天和七天表现、本品影响与应对条件，给我一份简明报告。"
+
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

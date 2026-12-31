@@ -1,0 +1,89 @@
+.compare-page .frame{max-width:1600px}
+.compare-page [hidden]{display:none!important}
+.compare-page .identity{flex-wrap:nowrap;gap:9px}
+.compare-page .identity .thumb{width:48px;height:48px;cursor:default}
+.compare-page .identity small{margin-top:0}
+.compare-page .name{font-size:12px}
+.cmp-intro,.cmp-period,.cmp-score,.cmp-total{display:flex;align-items:baseline;gap:9px}
+.cmp-intro{flex-wrap:wrap;margin:0 0 10px}
+.cmp-intro b{color:var(--teal)}
+.cmp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.cmp-stats section{padding:14px 20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper)}
+.cmp-stats section:first-child{background:var(--tint);border-left:4px solid var(--teal)}
+.cmp-stats h2{font-weight:600;color:var(--muted);font-size:13px}
+.cmp-total{font-size:clamp(18px,1.8vw,28px);font-weight:600;line-height:1.4}
+.cmp-total+small{margin:0 0 7px}
+.cmp-score{gap:7px;white-space:nowrap}
+.cmp-score i{font-style:normal;font-size:.92em;color:var(--muted)}
+.cmp-period{border-top:1px solid var(--line);padding-top:4px;margin-top:4px;justify-content:space-between;font-size:13px}
+.cmp-period>span:first-child{color:var(--muted)}
+.compare-page .scroll{min-height:0;max-height:76vh}
+.cmp-products tbody tr,.cmp-products .thumb{cursor:pointer!important}
+.cmp-products tbody tr:hover td{background:var(--tint)}
+.cmp-products th,.cmp-products td,.cmp-detail th,.cmp-detail td{padding:10px 13px}
+.cmp-products .cmp-date{min-width:105px}
+.cmp-products .cmp-finding{min-width:178px;width:20%}
+.cmp-products .cmp-advice{min-width:230px;width:28%}
+.cmp-products .judgement-list{margin:0}
+.cmp-foot{font-size:12px;padding-inline:4px;color:var(--muted)}
+.cmp-focus{display:grid;grid-template-columns:auto 1fr;gap:22px}
+.cmp-filters{padding:0 16px}
+.cmp-detail td{min-width:175px;width:19%;vertical-align:top}
+.cmp-detail td:first-child,.cmp-detail th:first-child{min-width:186px;width:17%}
+.cmp-detail .cmp-lesson{width:25%}
+.cmp-detail td small{font-size:12.5px}
+.cmp-detail .tag{margin-top:4px}
+.cmp-detail td:first-child small{font-size:12px}
+.cmp-detail .cmp-lesson small{color:var(--teal)}
+@media(prefers-reduced-motion:no-preference){
+ .compare-page #view>.panel,.cmp-focus{animation:cmp-appear .14s ease-out}
+ @keyframes cmp-appear{from{opacity:.75;transform:translateY(2px)}}
+}
+@media(max-width:1050px){
+ .cmp-stats{gap:7px}
+ .cmp-stats section{padding:10px 13px}
+ .cmp-focus{grid-template-columns:1fr;gap:10px}
+ .compare-page .scroll{max-height:none}
+ .compare-page .cmp-products,.compare-page .cmp-products tbody,.compare-page .cmp-detail,.compare-page .cmp-detail tbody{display:block}
+ .compare-page .cmp-products thead,.compare-page .cmp-detail thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .cmp-products tr,.cmp-detail tr{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));padding:14px 15px;border-top:1px solid var(--line)}
+ .cmp-detail tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .compare-page tbody tr td{padding:0;min-width:0!important;width:auto!important;max-width:none!important;border:0;position:static;box-shadow:none}
+ .compare-page tbody tr:hover td{background:transparent}
+ .cmp-products td:first-child{grid-column:span 2}
+ .cmp-date{text-align:right}
+ .cmp-advice,.cmp-finding,.cmp-detail td:first-child,.cmp-fact,.cmp-lesson{grid-column:1/-1}
+ .cmp-detail td:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+ .cmp-detail td:first-child small,.cmp-detail .tag{margin:0}
+ .cmp-products td::before,.cmp-detail td::before{color:var(--muted);font-weight:600;font-size:12px;display:block}
+ .cmp-three::before{content:"3 天说对"}
+ .cmp-seven::before{content:"7 天说对"}
+ .cmp-alarms::before{content:"误报"}
+ .cmp-date::before{content:"判断日"}
+ .cmp-advice::before{content:"运营建议"}
+ .cmp-old::before{content:"旧版判断"}
+ .cmp-new::before{content:"新版判断"}
+ .cmp-fact::before{content:"实际发生了什么"}
+ .cmp-lesson::before{content:"下次怎么做"}
+ .compare-page .cmp-products tbody tr .cmp-finding{padding:7px 10px;border-radius:7px;background:var(--mint);color:var(--teal)}
+ .cmp-score{font-size:12px;gap:4px}
+ .compare-page .cmp-products .identity{min-width:0}
+}
+@media(max-width:680px){
+ .cmp-intro{font-size:13px;gap:2px 8px}
+ .cmp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cmp-stats section:first-child{grid-column:1/-1}
+ .cmp-total .cmp-score{font-size:clamp(14px,4vw,18px)}
+ .cmp-stats section:first-child .cmp-score{font-size:14px}
+ .cmp-stats section:first-child .cmp-total .cmp-score{font-size:22px}
+ .cmp-stats section{padding:9px}
+ .cmp-period,.cmp-products .cmp-score{gap:3px;font-size:12px}
+ .cmp-products .cmp-score{white-space:normal;flex-wrap:wrap}
+ .cmp-products tr,.cmp-detail tr{padding:12px;gap:8px}
+ .cmp-focus{padding:10px}
+ .cmp-filters{padding-inline:8px}
+ .cmp-filters button{font-size:12px;padding:6px 8px}
+ .cmp-date{font-size:12px}
+ .cmp-period{flex-wrap:wrap;row-gap:0}
+ .cmp-products tbody tr .cmp-score{font-size:clamp(10px,3vw,12px)}
+}
