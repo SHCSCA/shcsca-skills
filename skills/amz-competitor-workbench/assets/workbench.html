@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>@@TITLE@@</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header>
+  <div class="frame bar">
+    <div class="nameplate"><span class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V6M4 22H24M8 16l5-6 4 3 6-8M18 5h5v5"/></svg></span>
+      <div><h1>亚马逊竞品实战作战台</h1><div id="headline"></div></div>
+    </div>
+    <div id="datasets"></div>
+    <button type="button" id="export" class="primary" title="导出当前商品组的全部商品与备注">一键导出 Excel (.xlsx)</button>
+  </div>
+  <div id="freshnessStrip" class="frame meta"></div>
+</header>
+<nav id="moduleNav" aria-label="报告模块"></nav>
+<main class="frame">
+  <div id="lockBarHost"></div>
+  <div id="tools"></div>
+  <div id="view"></div>
+</main>
+<dialog id="drawer" aria-labelledby="drawerName"></dialog>
+<div id="toast" role="status"></div>
+<div id="preview" hidden></div>
+<noscript>请使用支持 JavaScript 的浏览器打开本地报告。</noscript>
+<script type="application/json" id="payload">@@PAYLOAD@@</script>
+<script>
+'use strict';
+@@UI@@
+@@EXPORT@@
+initWorkbench();
+</script>
+</body>
+</html>

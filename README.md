@@ -10,6 +10,7 @@
 
 | 方向 | 可安装入口 | 适合的任务与主要交付 |
 | --- | --- | --- |
+| 竞品运营 | [`amz-competitor-workbench`](skills/amz-competitor-workbench/README.md) | V3.0 追踪竞品调价与活动，核对前后 3 天、7 天的排名、自然流量与本品订单，交付可导出 Excel 的离线复盘报告。 |
 | 广告投放 | [`amz-ad-architecture`](skills/amz-ad-architecture/SKILL.md) | 给定产品、站点与预算，设计中文广告活动，交付带 CPC、成本利润、否词和 7 天优化规则的 Excel。 |
 | 商品视觉 | [`amz-create-image`](skills/amz-create-image/README.md) | 给摄影师或美工准备主图、副图、普通 A+ 或高级 A+ 的 Excel 需求稿。 |
 | 市场与选品 | [`amz-market-research-orchestrated`](skills/amz-market-research-orchestrated/README.md) | 评估市场进入、竞品与拓品机会，交付可离线打开的研究报告、Markdown 稿和数据包。 |
@@ -36,6 +37,10 @@
 ```
 
 手动安装时，从 [仓库](https://github.com/SHCSCA/shcsca-skills) 下载源码或使用 `git clone https://github.com/SHCSCA/shcsca-skills.git`。例如，把 `skills/amz-ad-architecture/` 整个复制到工具配置的 Skills 目录。
+
+### 亚马逊竞品动作与效果 V3.0
+
+可以直接说「这是我的子 ASIN 和几款竞品链接，帮我看看谁在降价，三天和七天后效果怎样，我要不要跟」。请保留整个 [Skill 目录](skills/amz-competitor-workbench/README.md)。报告按商品展示，下一次分析可接着核对原判断。真实店铺数据请在本地保存。
 
 ### 赛博墨拓 V3.0.3
 
